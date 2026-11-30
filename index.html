@@ -4,13 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>톡테마 컬러 스튜디오</title>
-    <link rel="stylesheet" href="style.css?v=20261130-neutral2" />
+    <link rel="stylesheet" href="style.css?v=20261130-blue1" />
+    <link rel="stylesheet" href="preview.css?v=20261130-blue1" />
   </head>
   <body>
     <main>
       <header class="topbar">
         <a class="brand" href="./"
-          ><span>t</span> talktheme <small>studio</small></a
+          ><span>t</span> 톡테마 <small>studio</small></a
         >
         <div class="header-actions">
           <button id="installGuide">설치법</button
@@ -24,29 +25,30 @@
         <div>
           <h1>세 화면에 담는 나만의 카카오톡</h1>
         </div>
-        <p>디자인을 고르고, 원하는 기기로 저장하세요.</p>
       </section>
       <section class="project-bar" aria-label="작업 보관">
         <label
           >테마 이름<input id="name" maxlength="30" placeholder="내 테마 이름"
         /></label>
         <div class="project-actions">
-          <button id="new-project" data-ready disabled>새 작업</button
+          <button id="new-project" data-ready disabled>새 테마</button
           ><button id="save-project" data-ready disabled>임시저장</button
-          ><button id="load-project" data-ready disabled>작업 불러오기</button>
+          ><button id="load-project" data-ready disabled>내 테마</button>
         </div>
-        <span id="save-status" role="status">작업 준비 중…</span>
+        <span
+          id="save-status"
+          role="status"
+          title="이 기기·브라우저에 임시저장됩니다."
+          >작업 준비 중…</span
+        >
       </section>
-      <p class="storage-note">
-        이 기기·브라우저에만 저장됩니다. 브라우저 데이터를 삭제하면 저장한
-        작업도 사라집니다.
-      </p>
+
       <section class="workspace">
         <section class="preview-area" aria-label="테마 미리보기">
           <div class="preview-heading">
             <div>
-              <span class="step">01 — LIVE PREVIEW</span>
-              <h2>세 화면 미리보기</h2>
+              <span class="live-badge">실시간 미리보기</span>
+              <h2>내 테마는 이렇게 보여요</h2>
             </div>
           </div>
           <nav class="mobile-preview-tabs" aria-label="미리볼 화면">
@@ -93,24 +95,40 @@
         <aside class="editor">
           <div class="panel-head">
             <div>
-              <span class="step">02 — EDIT YOUR THEME</span>
+              <span class="panel-eyebrow">디자인 편집</span>
               <h2 id="editor-title">전체 색상</h2>
             </div>
             <div class="history">
               <button id="undo" disabled aria-label="실행 취소">↶</button
               ><button id="redo" disabled aria-label="다시 실행">↷</button
-              ><button id="reset" data-ready disabled>초기화</button>
+              ><button id="reset" data-ready disabled>전체 초기화</button>
             </div>
           </div>
           <nav class="editor-tabs" role="tablist" aria-label="수정할 화면">
             <button role="tab" data-editor-tab="all" aria-selected="true">
-              전체 색상</button
-            ><button role="tab" data-editor-tab="friends" aria-selected="false">
-              친구탭</button
-            ><button role="tab" data-editor-tab="chat" aria-selected="false">
-              대화방</button
-            ><button role="tab" data-editor-tab="lock" aria-selected="false">
-              잠금화면
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="7" cy="7" r="3" />
+                <circle cx="17" cy="7" r="3" />
+                <circle cx="7" cy="17" r="3" />
+                <circle cx="17" cy="17" r="3" /></svg
+              ><span>전체 색상</span>
+            </button>
+            <button role="tab" data-editor-tab="friends" aria-selected="false">
+              <span
+                class="editor-tab-icon friends-icon"
+                aria-hidden="true"
+              ></span
+              ><span>친구탭</span>
+            </button>
+            <button role="tab" data-editor-tab="chat" aria-selected="false">
+              <span class="editor-tab-icon chats-icon" aria-hidden="true"></span
+              ><span>대화방</span>
+            </button>
+            <button role="tab" data-editor-tab="lock" aria-selected="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+                <rect x="5" y="10" width="14" height="11" rx="3" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg
+              ><span>잠금화면</span>
             </button>
           </nav>
           <div id="editor-fields" role="tabpanel"></div>
@@ -133,6 +151,10 @@
           있어요.
         </p>
         <div id="project-list"></div>
+        <p class="storage-note">
+          이 기기·브라우저에만 저장됩니다. 브라우저 데이터를 삭제하면 저장한
+          작업도 사라집니다.
+        </p>
       </dialog>
       <dialog
         id="install-modal"
@@ -204,16 +226,16 @@
     </main>
     <script src="template-data.js"></script>
     <script src="sample-theme-css.js"></script>
-    <script src="android-config.js?v=20261130-neutral2"></script>
-    <script src="theme-design.js?v=20261130-neutral2"></script>
-    <script src="theme-utils.js?v=20261130-neutral2"></script>
-    <script src="theme-icons.js?v=20261130-neutral2"></script>
-    <script src="theme-store.js?v=20261130-neutral2"></script>
-    <script src="ios-export.js?v=20261130-neutral2"></script>
-    <script src="android-project.js?v=20261130-neutral2"></script>
-    <script src="android-export.js?v=20261130-neutral2"></script>
-    <script src="editor-preview.js?v=20261130-neutral2"></script>
-    <script src="editor-controls.js?v=20261130-neutral2"></script>
-    <script src="app.js?v=20261130-neutral2"></script>
+    <script src="android-config.js?v=20261130-blue1"></script>
+    <script src="theme-design.js?v=20261130-blue1"></script>
+    <script src="theme-utils.js?v=20261130-blue1"></script>
+    <script src="theme-icons.js?v=20261130-blue1"></script>
+    <script src="theme-store.js?v=20261130-blue1"></script>
+    <script src="ios-export.js?v=20261130-blue1"></script>
+    <script src="android-project.js?v=20261130-blue1"></script>
+    <script src="android-export.js?v=20261130-blue1"></script>
+    <script src="editor-preview.js?v=20261130-blue1"></script>
+    <script src="editor-controls.js?v=20261130-blue1"></script>
+    <script src="app.js?v=20261130-blue1"></script>
   </body>
 </html>

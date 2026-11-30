@@ -1,0 +1,248 @@
+/* Theme preview internals. Editor chrome lives in style.css. */
+.phone {
+  border: 5px solid #fff;
+  border-radius: 29px;
+  background: #fff;
+  box-shadow:
+    0 15px 35px #10182008,
+    0 0 0 1px #e0e4e8;
+  position: relative;
+  overflow: hidden;
+}
+.status {
+  height: 29px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 13px;
+  font-size: 8px;
+  color: #4c5663;
+  font-weight: 600;
+  background: #fff;
+}
+.screen {
+  aspect-ratio: 1/2;
+  margin-bottom: 12px;
+  font-size: 10px;
+  overflow: hidden;
+}
+.home-indicator {
+  position: absolute;
+  bottom: 5px;
+  left: 36%;
+  width: 28%;
+  height: 3px;
+  background: #272b31;
+  border-radius: 4px;
+}
+.chat-screen,
+.friends-screen,
+.lock-screen {
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-position: center;
+  background-size: cover;
+}
+.chat-nav,
+.friends-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 9px;
+  background: var(--main);
+  font-size: 10px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.friends-nav {
+  background: transparent;
+  font-size: 14px;
+}
+.chat-nav b {
+  font-size: 9px;
+}
+.day-pill {
+  text-align: center;
+  border-radius: 15px;
+  background: #ffffff60;
+  font-size: 7px;
+  margin: 13px auto 8px;
+  padding: 4px 10px;
+}
+.messages {
+  padding: 0 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.messages > small {
+  font-size: 8px;
+}
+.bubble {
+  min-width: 40px;
+  min-height: 35px;
+  border: 1px solid;
+  line-height: 1.5;
+  padding: 13px 10px 9px 16px;
+  max-width: 95%;
+  width: fit-content;
+  font-size: 8px;
+}
+.bubble.outgoing {
+  align-self: flex-end;
+  padding: 13px 16px 9px 10px;
+}
+.messages time {
+  font-size: 6px;
+  color: #737c86;
+  align-self: flex-end;
+}
+.inputbar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 33px;
+  padding: 4px 6px;
+  margin-top: auto;
+}
+.inputbar > div {
+  flex: 1;
+  border-radius: 12px;
+  background: #ffffffa0;
+  padding: 6px;
+  font-size: 7px;
+}
+.friend-search {
+  font-size: 8px;
+  background: #ffffff55;
+  color: #747c86;
+  padding: 7px;
+  margin: 3px 9px 12px;
+  border-radius: 7px;
+}
+.friend-caption {
+  font-size: 7px;
+  margin: 0 9px 7px;
+  opacity: 0.6;
+}
+.friend-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 9px;
+}
+.friend-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 11px;
+  background: var(--accent);
+  opacity: 0.55;
+  flex-shrink: 0;
+  position: relative;
+}
+.profile-placeholder:before {
+  content: "";
+  position: absolute;
+  left: 38%;
+  top: 22%;
+  width: 25%;
+  height: 25%;
+  border-radius: 50%;
+  background: white;
+}
+.profile-placeholder:after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  top: 52%;
+  width: 50%;
+  height: 26%;
+  border-radius: 50% 50% 30% 30%;
+  background: white;
+}
+.friend-item b {
+  font-size: 9px;
+}
+.friend-item small {
+  display: block;
+  font-size: 7px;
+  margin-top: 4px;
+}
+.fake-tab {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 43px;
+  flex-shrink: 0;
+}
+.fake-tab button,
+.tab-icon {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  display: inline-block;
+  width: 27px;
+  height: 27px;
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-position: center;
+}
+.lock-top {
+  flex: 1;
+  text-align: center;
+  padding: 42px 9px 18px;
+  background-position: center;
+  background-size: cover;
+}
+.lock-top > b {
+  font-size: 15px;
+}
+.lock-top p {
+  font-size: 7px;
+  margin: 10px 0 23px;
+}
+.passcode-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  height: 22px;
+}
+.passcode-dots i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.passcode-dots img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 13px 8px 17px;
+  gap: 8px;
+}
+.keypad button {
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 21px;
+  padding: 5px;
+  min-width: 0;
+}
+.keypad button:nth-child(10),
+.keypad button:last-child {
+  font-size: 9px;
+}
