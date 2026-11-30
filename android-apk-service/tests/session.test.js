@@ -129,3 +129,71 @@ test("origin, preflight, method, missing configuration and sandbox lifecycle", a
     delete process.env.APK_KEYSTORE_PASSWORD;
   }
 });
+
+test("public-toolchain snapshots are restored, expired snapshots fall back, quota errors never retry allocation", async () => {
+  const originalCreate = Sandbox.create,
+    originalFetch = globalThis.fetch;
+  const envKeys = [
+    "APK_BUILDS_ENABLED",
+    "APK_KEYSTORE_BASE64",
+    "APK_KEYSTORE_PASSWORD",
+    "APK_TOOLCHAIN_SNAPSHOT",
+  ];
+  const before = Object.fromEntries(
+    envKeys.map((key) => [key, process.env[key]]),
+  );
+  try {
+    Object.assign(process.env, {
+      APK_BUILDS_ENABLED: "true",
+      APK_KEYSTORE_BASE64: Buffer.from("test key").toString("base64"),
+      APK_KEYSTORE_PASSWORD: "test password",
+      APK_TOOLCHAIN_SNAPSHOT: "snap_test",
+    });
+    globalThis.fetch = async () => ({ ok: true });
+    for (const [index, failure, expectedStatus, count] of [
+      [0, null, 200, 1],
+      [1, 404, 200, 2],
+      [2, 410, 200, 2],
+      [3, 429, 503, 1],
+      [4, 403, 503, 1],
+    ]) {
+      const calls = [];
+      Sandbox.create = async (options) => {
+        calls.push(options);
+        if (options.source) {
+          assert.equal(options.source.snapshotId, "snap_test");
+          assert.equal(options.image, undefined);
+          assert.equal(options.persistent, false);
+          assert.equal(options.region, "iad1");
+          if (failure)
+            throw Object.assign(Error("test snapshot failure"), {
+              response: { status: failure },
+            });
+        } else assert.equal(options.image, "vercel/sandbox/universal");
+        return {
+          writeFiles: async () => {},
+          runCommand: async () => {},
+          domain: () => "https://test.example",
+          stop: async () => {},
+        };
+      };
+      const res = response();
+      await handler(
+        {
+          method: "POST",
+          headers: { origin, "x-forwarded-for": "198.51.100." + (index + 1) },
+          body: { designSpecVersion: 5 },
+        },
+        res,
+      );
+      assert.equal(res.statusCode, expectedStatus);
+      assert.equal(calls.length, count);
+    }
+  } finally {
+    Sandbox.create = originalCreate;
+    globalThis.fetch = originalFetch;
+    for (const key of envKeys)
+      if (before[key] === undefined) delete process.env[key];
+      else process.env[key] = before[key];
+  }
+});
