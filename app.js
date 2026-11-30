@@ -150,13 +150,18 @@ async function openProjects() {
       icons.style.background = THEME_DESIGN.colors(design).tabBg;
       for (const type of ["Friends", "Chats", "Now", "Shopping", "More"]) {
         const icon = document.createElement("i");
-        icon.style.maskImage = icon.style.webkitMaskImage =
-          'url("' + THEME_ICONS.source(type) + '")';
-        icon.style.background = THEME_DESIGN.tabColor(
-          design,
-          type,
-          type === "Friends",
-        );
+        const emoji = THEME_DESIGN.tabEmoji(design, type);
+        if (emoji) {
+          icon.style.background = `center / contain no-repeat url("${THEME_EMOJI.source(emoji)}")`;
+        } else {
+          icon.style.maskImage = icon.style.webkitMaskImage =
+            'url("' + THEME_ICONS.source(type) + '")';
+          icon.style.background = THEME_DESIGN.tabColor(
+            design,
+            type,
+            type === "Friends",
+          );
+        }
         icons.append(icon);
       }
       cover.append(icons);
@@ -223,6 +228,28 @@ document.addEventListener("click", async (event) => {
     preview();
     return;
   }
+  if (button.dataset.chooseEmoji) {
+    const type = button.dataset.chooseEmoji;
+    THEME_EMOJI_PICKER.open({
+      title: TAB_LABELS[type],
+      value: THEME_DESIGN.tabEmoji(s, type),
+      onChoose: (id) => {
+        selectedTab = type;
+        commit((v) => {
+          v.tabs[type].emoji = id;
+        });
+      },
+    });
+    return;
+  }
+  if (button.dataset.defaultTab) {
+    const type = button.dataset.defaultTab;
+    selectedTab = type;
+    commit((v) => {
+      delete v.tabs[type].emoji;
+    });
+    return;
+  }
   if (button.dataset.editorTab) {
     activeTab = button.dataset.editorTab;
     if (activeTab !== "all") previewScreen = activeTab;
@@ -261,8 +288,13 @@ document.addEventListener("click", async (event) => {
   }
   if (button.hasAttribute("data-tabs-apply")) {
     commit((v) => {
-      for (const type of Object.keys(v.tabs))
-        v.tabs[type] = structuredClone(v.tabs.Friends);
+      for (const type of Object.keys(v.tabs)) {
+        if (v.tabs[type].emoji) continue;
+        for (const state of ["normal", "selected"])
+          if (v.tabs.Friends[state])
+            v.tabs[type][state] = v.tabs.Friends[state];
+          else delete v.tabs[type][state];
+      }
     });
     return;
   }

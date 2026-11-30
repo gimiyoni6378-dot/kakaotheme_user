@@ -100,6 +100,7 @@
         THEME_DESIGN.tabColor(v, type, selected),
         im.naturalWidth,
         im.naturalHeight,
+        THEME_DESIGN.tabEmoji(v, type),
       ),
     );
   }
@@ -431,7 +432,12 @@
     const entries = [
       {
         name: "KakaoTalkTheme.css",
-        data: new TextEncoder().encode(themeCss(v)),
+        data: new TextEncoder().encode(
+          themeCss(v) +
+            "\n/* Microsoft Fluent Emoji (Flat)\n" +
+            THEME_EMOJI.license +
+            "\n*/\n",
+        ),
       },
     ];
     const assets = window.THEME_FILES;
@@ -515,6 +521,7 @@
       "chat.image",
       "colors.detail",
       "tabs.colors",
+      "tabs.emoji",
       "bubbles.states",
       "friends.image",
       "lock.editor",

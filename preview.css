@@ -220,6 +220,22 @@
   mask-position: center;
   -webkit-mask-position: center;
 }
+.fake-tab button {
+  background: transparent;
+}
+.fake-tab button span,
+.fake-tab button img {
+  display: block;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-position: center;
+  -webkit-mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
 .lock-top {
   flex: 1;
   text-align: center;

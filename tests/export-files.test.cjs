@@ -139,6 +139,12 @@ require("node:test")(
       },
     });
     const create = w.document.createElement.bind(w.document);
+    w.HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    w.HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
     w.document.createElement = (tag, ...args) =>
       tag === "canvas" ? canvas() : create(tag, ...args);
     w.localStorage.setItem(
@@ -698,6 +704,129 @@ require("node:test")(
     }
     w.unitDesign = v;
     vm.runInContext("s=structuredClone(unitDesign);render()", context);
+    // Select through the actual category picker and commit independently to all five tabs.
+    w.unitDesign = { ...advanced, projectId: "12345678-emoji-project" };
+    vm.runInContext(
+      "s=structuredClone(unitDesign);activeTab='friends';render()",
+      context,
+    );
+    const emojiNames = {
+      Friends: "rabbit face",
+      Chats: "red heart",
+      Now: "shortcake",
+      Shopping: "light bulb",
+      More: "cherry blossom",
+    };
+    for (const [type, name] of Object.entries(emojiNames)) {
+      const item = w.THEME_EMOJI.items.find((item) => item.name === name);
+      assert(item, name);
+      w.document.querySelector(`[data-choose-emoji="${type}"]`).click();
+      assert(w.document.querySelector("#emoji-dialog").open);
+      w.document
+        .querySelector(`[data-emoji-category="${item.category}"]`)
+        .click();
+      const search = w.document.querySelector("#emoji-search");
+      search.value = name;
+      search.dispatchEvent(new w.Event("input", { bubbles: true }));
+      w.document.querySelector(`[data-emoji-id="${item.id}"]`).click();
+      assert.equal(w.document.querySelector("#emoji-dialog").open, false);
+      assert.equal(w.current().tabs[type].emoji, item.id);
+      assert.equal(
+        w.document.querySelector(`[data-edit="tabs.${type}.normal"]`),
+        null,
+      );
+      const preview = w.document.querySelector(`[data-preview-tab="${type}"]`);
+      assert.equal(preview.getAttribute("aria-pressed"), "true");
+      assert.equal(
+        preview.querySelector("img").getAttribute("src"),
+        w.THEME_EMOJI.source(item.id),
+      );
+    }
+    const emojiTheme = w.current();
+    await w.THEME_STORE.save(emojiTheme);
+    assert.deepEqual(
+      (await w.THEME_STORE.load(emojiTheme.projectId)).design.tabs,
+      emojiTheme.tabs,
+    );
+    const emojiIos = await w.IOS_THEME_EXPORTER.build(emojiTheme),
+      emojiAndroid = await w.ANDROID_THEME_EXPORTER.build(emojiTheme),
+      ei = await unzip(emojiIos.zip),
+      ea = await unzip(emojiAndroid.zip);
+    assert(
+      ei.get("KakaoTalkTheme.css").toString().includes(w.THEME_EMOJI.license),
+    );
+    assert.equal(
+      ea.get("src/main/assets/fluent-emoji-LICENSE.txt").toString(),
+      w.THEME_EMOJI.license,
+    );
+    for (const type of [
+      ...Object.keys(emojiNames),
+      "Local",
+      "Piccoma",
+      "Call",
+    ]) {
+      for (const state of ["", "Selected"]) {
+        const made = await image(
+          ei.get(`Images/maintabIco${type}${state}@3x.png`),
+        );
+        const expected = await w.THEME_ICONS.canvas(
+          type,
+          "#00FF00",
+          made.width,
+          made.height,
+          w.THEME_DESIGN.tabEmoji(emojiTheme, type),
+        );
+        assert.equal(
+          maxDelta(
+            made.getContext("2d").getImageData(0, 0, made.width, made.height)
+              .data,
+            expected
+              .getContext("2d")
+              .getImageData(0, 0, made.width, made.height).data,
+          ),
+          0,
+        );
+      }
+      const matches = [...ea].filter(([p]) =>
+        new RegExp(
+          `theme_maintab_ico_${type.toLowerCase()}(?:_focused)?_image\\.png$`,
+        ).test(p),
+      );
+      if (["Local", "Piccoma", "Call"].includes(type) && matches.length === 0)
+        continue;
+      assert(matches.length > 0);
+      for (const [, bytes] of matches) {
+        const made = await image(bytes),
+          expected = await w.THEME_ICONS.canvas(
+            type,
+            "#FF00FF",
+            made.width,
+            made.height,
+            w.THEME_DESIGN.tabEmoji(emojiTheme, type),
+          );
+        assert.equal(
+          maxDelta(
+            made.getContext("2d").getImageData(0, 0, made.width, made.height)
+              .data,
+            expected
+              .getContext("2d")
+              .getImageData(0, 0, made.width, made.height).data,
+          ),
+          0,
+        );
+      }
+    }
+    // CI compiles these actual Flat emoji resources, along with the advanced bubble/lock settings.
+    await fs.writeFile(
+      path.join(output, "emoji-android.zip"),
+      Buffer.from(await emojiAndroid.zip.arrayBuffer()),
+    );
+    w.document.querySelector('[data-default-tab="Friends"]').click();
+    assert.equal(w.current().tabs.Friends.emoji, undefined);
+    assert(w.document.querySelector('[data-edit="tabs.Friends.normal"]'));
+    assert.equal(w.current().tabs.Chats.emoji, emojiTheme.tabs.Chats.emoji);
+    w.unitDesign = v;
+    vm.runInContext("s=structuredClone(unitDesign);render()", context);
     const downloads = [];
     w.download = (blob, name) => downloads.push({ blob, name });
     w.IOS_THEME_EXPORTER.build = async (theme) => {
@@ -722,14 +851,14 @@ require("node:test")(
       if (url.pathname === "/api/session") {
         assert.equal(options.method, "POST");
         assert.equal(options.headers["Content-Type"], "application/json");
-        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 3 });
+        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 4 });
         return new Response(
           JSON.stringify({
             builderUrl: "https://build.unit.test",
             token: "test-capability",
             expiresAt: Date.now() + 60_000,
             bubbleRendererVersion: 2,
-            designSpecVersion: 3,
+            designSpecVersion: 4,
           }),
         );
       }

@@ -2,14 +2,14 @@
 (() => {
   let spec;
   let lastBuildVersion = 100;
-  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-bubbles3")
+  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-emoji1")
     .then((response) => {
       if (!response.ok) throw Error("공통 테마 설정을 불러오지 못했습니다.");
       return response.json();
     })
     .then((value) => {
       if (
-        value.version !== 3 ||
+        value.version !== 4 ||
         !value.bubble?.styles?.square ||
         !value.bubble?.styles?.rounded ||
         value.colors?.length !== 6
@@ -55,6 +55,8 @@
       for (const state of ["normal", "selected"])
         if (isColor(value.tabs?.[type]?.[state]))
           result.tabs[type][state] = value.tabs[type][state].toUpperCase();
+      if (window.THEME_EMOJI?.get(value.tabs?.[type]?.emoji))
+        result.tabs[type].emoji = value.tabs[type].emoji;
     }
     result.bubbles = { linked: value.bubbles?.linked !== false };
     for (const role of ["send", "receive", "sendGroup", "receiveGroup"]) {
@@ -159,6 +161,13 @@
       (selected ? design.ink : design.accent)
     );
   }
+  function tabEmoji(design, type) {
+    const canonical =
+      { Local: "Now", Piccoma: "Shopping", Call: "Chats" }[type] || type;
+    return (
+      design.tabs?.[type]?.emoji || design.tabs?.[canonical]?.emoji || null
+    );
+  }
   function padding(
     role,
     unit = "px",
@@ -259,5 +268,6 @@
     colors,
     bubble,
     tabColor,
+    tabEmoji,
   };
 })();
