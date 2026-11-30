@@ -245,14 +245,14 @@
       ],
     ];
     for (const [re, to] of replacements) c = c.replace(re, to);
-    c = c.replace(
-      /-kakaotalk-theme-version:\s*'[^']*'/,
-      "-kakaotalk-theme-version: '" +
-        THEME_DESIGN.spec.version +
-        ".0." +
-        (v.buildVersion || THEME_DESIGN.snapshot(v).buildVersion) +
-        "'",
-    );
+    c = c.replace(/-kakaotalk-theme-version:\s*'[^']*'/, (manifest) => {
+      // Keep the official sample's platform version separate from our design schema.
+      const version = manifest.match(/'([^']+)'/)[1].split(".");
+      version[2] = String(
+        v.buildVersion || THEME_DESIGN.snapshot(v).buildVersion,
+      );
+      return "-kakaotalk-theme-version: '" + version.join(".") + "'";
+    });
     const spec = THEME_DESIGN.spec,
       sets = Object.fromEntries(
         Object.entries(spec.ios.styles).map(([selector, props]) => [

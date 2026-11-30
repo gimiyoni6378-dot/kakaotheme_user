@@ -697,6 +697,14 @@ require("node:test")(
         ),
         css = ios.get("KakaoTalkTheme.css").toString(),
         xml = android.get("src/main/theme/values/colors.xml").toString();
+      const officialVersion = w.SAMPLE_THEME_CSS.match(
+        /-kakaotalk-theme-version:\s*'(\d+\.\d+)\./,
+      )[1];
+      assert.equal(
+        css.match(/-kakaotalk-theme-version:\s*'(\d+\.\d+)\.\d+'/)[1],
+        officialVersion,
+        "iOS manifest keeps the official sample version, independently of the design schema",
+      );
       assert(
         w.THEME_DESIGN.contrast(colors.sendButtonInk, colors.sendButtonBg) >= 3,
       );
