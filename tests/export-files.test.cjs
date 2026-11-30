@@ -683,6 +683,46 @@ require("node:test")(
       path.join(output, "common-results.json"),
       JSON.stringify(results, null, 2),
     );
+    // Validate actual native send-arrow colors in both downloaded formats, including iOS pressed state.
+    for (const bg of ["#111111", "#EEEEEE"]) {
+      const arrow = w.THEME_DESIGN.normalize({
+          ...advanced,
+          ink: bg,
+          details: { ...advanced.details, sendButtonBg: bg, sendButtonInk: bg },
+        }),
+        colors = w.THEME_DESIGN.colors(arrow),
+        ios = await unzip((await w.IOS_THEME_EXPORTER.build(arrow)).zip),
+        android = await unzip(
+          (await w.ANDROID_THEME_EXPORTER.build(arrow)).zip,
+        ),
+        css = ios.get("KakaoTalkTheme.css").toString(),
+        xml = android.get("src/main/theme/values/colors.xml").toString();
+      assert(
+        w.THEME_DESIGN.contrast(colors.sendButtonInk, colors.sendButtonBg) >= 3,
+      );
+      for (const state of ["normal", "highlighted"]) {
+        assert(
+          css.includes(
+            `-ios-send-${state}-background-color: ${colors.sendButtonBg}`,
+          ),
+        );
+        assert(
+          css.includes(
+            `-ios-send-${state}-foreground-color: ${colors.sendButtonInk}`,
+          ),
+        );
+      }
+      assert(
+        xml.includes(
+          `<color name="theme_chatroom_input_bar_send_button_color">${colors.sendButtonBg}</color>`,
+        ),
+      );
+      assert(
+        xml.includes(
+          `<color name="theme_chatroom_input_bar_send_icon_color">${colors.sendButtonInk}</color>`,
+        ),
+      );
+    }
     // Exercise the page download handlers without opening a browser or a build session.
     w.unitDesign = advanced;
     vm.runInContext(
@@ -851,14 +891,14 @@ require("node:test")(
       if (url.pathname === "/api/session") {
         assert.equal(options.method, "POST");
         assert.equal(options.headers["Content-Type"], "application/json");
-        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 5 });
+        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 6 });
         return new Response(
           JSON.stringify({
             builderUrl: "https://build.unit.test",
             token: "test-capability",
             expiresAt: Date.now() + 60_000,
             bubbleRendererVersion: 2,
-            designSpecVersion: 5,
+            designSpecVersion: 6,
           }),
         );
       }

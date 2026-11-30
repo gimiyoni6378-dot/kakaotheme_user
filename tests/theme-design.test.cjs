@@ -26,6 +26,27 @@ async function model() {
   return window.THEME_DESIGN;
 }
 
+test("send arrows keep contrast when foreground and background settings are identical", async () => {
+  const m = await model();
+  for (const bg of ["#000000", "#FFFFFF", "#777777", "#A899C8"]) {
+    const design = m.normalize({
+        ...spec.defaults,
+        ink: bg,
+        details: { sendButtonBg: bg, sendButtonInk: bg },
+      }),
+      colors = m.colors(design);
+    assert.equal(colors.sendButtonBg, bg);
+    assert(m.contrast(colors.sendButtonInk, colors.sendButtonBg) >= 3);
+  }
+  const colors = m.colors(
+    m.normalize({
+      ...spec.defaults,
+      details: { sendButtonBg: "#000000", sendButtonInk: "#FFFFFF" },
+    }),
+  );
+  assert.equal(colors.sendButtonInk, "#FFFFFF");
+});
+
 test("common templates, six colors and role padding come from one specification", async () => {
   const m = await model();
   assert.deepEqual(Object.keys(m.spec.bubble.styles), [

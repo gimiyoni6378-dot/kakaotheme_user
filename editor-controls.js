@@ -80,6 +80,8 @@
       }
       if (tab === "chat") {
         html +=
+          '<p class="panel-note">보내기 화살표는 배경과 구분되도록 대비가 부족한 색상을 자동 보정합니다.</p>';
+        html +=
           photo(v, "chat", "채팅방 배경") +
           `<fieldset><legend>말풍선 상태</legend><label class="check-label"><input type="checkbox" data-edit="bubbles.linked" ${v.bubbles.linked ? "checked" : ""}>모든 말풍선을 공통 설정과 연결</label>`;
         if (!v.bubbles.linked)
