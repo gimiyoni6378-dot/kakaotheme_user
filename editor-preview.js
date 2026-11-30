@@ -23,7 +23,7 @@
         g.height - g.stretch.y - 1,
         g.stretch.x,
       ],
-      svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${g.width}" height="${g.height}" viewBox="0 0 ${g.width} ${g.height}"><path d="${g.path}" fill="${b.fill}" stroke="${b.border}" stroke-width="${THEME_DESIGN.spec.bubble.strokeWidth}"/></svg>`,
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${g.width}" height="${g.height}" viewBox="0 0 ${g.width} ${g.height}"><path d="${g.path}" fill="${b.fill}" stroke="${b.border}" stroke-width="${THEME_DESIGN.spec.bubble.strokeWidth}"/>${g.detailPath ? `<path d="${g.detailPath}" fill="none" stroke="${b.border}" stroke-width="1"/>` : ""}</svg>`,
       source =
         "data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g, "%27");
     return `<div class="bubble ${role === "send" ? "outgoing" : "incoming"}" data-bubble-shape="${b.style}" style="--bubble-image:url('${source}');--bubble-slice:${slices.join(" ")};--bubble-edges:${slices.map((n) => n + "px").join(" ")};padding:${THEME_DESIGN.padding(role)};color:${color}"><span>${text}</span></div>`;

@@ -73,6 +73,12 @@
     x.lineWidth = spec.strokeWidth;
     x.strokeStyle = border;
     x.stroke();
+    if (geometry.detailCommands.length) {
+      x.beginPath();
+      for (const [op, ...args] of geometry.detailCommands)
+        x[{ M: "moveTo", L: "lineTo", Q: "quadraticCurveTo" }[op]](...args);
+      x.stroke();
+    }
     return c;
   }
   async function cleanBubble(data, fill, border, style, role) {
@@ -518,6 +524,8 @@
       "bubble.rounded",
       "bubble.roundtail",
       "bubble.seed",
+      "bubble.folded",
+      "bubble.diagonal",
       "chat.image",
       "colors.detail",
       "tabs.colors",

@@ -63,6 +63,8 @@ test("common templates, six colors and role padding come from one specification"
     "rounded",
     "roundtail",
     "seed",
+    "folded",
+    "diagonal",
   ]);
   assert.equal(m.spec.colors.length, 6);
   assert.equal(m.padding("send"), "14px 23px 10px 11px");

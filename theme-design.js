@@ -2,14 +2,14 @@
 (() => {
   let spec;
   let lastBuildVersion = 100;
-  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-arrow1")
+  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-fold7")
     .then((response) => {
       if (!response.ok) throw Error("공통 테마 설정을 불러오지 못했습니다.");
       return response.json();
     })
     .then((value) => {
       if (
-        value.version !== 6 ||
+        value.version !== 7 ||
         !value.bubble?.styles?.square ||
         !value.bubble?.styles?.rounded ||
         value.colors?.length !== 6
@@ -212,7 +212,8 @@
       h = b.height,
       p = b.strokeWidth / 2,
       r = radius - p;
-    let commands;
+    let commands,
+      detailCommands = [];
     if (style === "roundtail") {
       commands = [
         ["M", 16, 3.5],
@@ -228,6 +229,37 @@
         ["Q", 0.5, 34.5, 0.5, 20.5],
         ["L", 0.5, 17.5],
         ["Q", 0.5, 3.5, 16, 3.5],
+        ["Z"],
+      ];
+    } else if (style === "folded") {
+      const fold = 8;
+      commands = [
+        ["M", p + r, p],
+        ["L", w - p - fold, p],
+        ["L", w - p, p + fold],
+        ["L", w - p, h - p - r],
+        ["Q", w - p, h - p, w - p - r, h - p],
+        ["L", p + r, h - p],
+        ["Q", p, h - p, p, h - p - r],
+        ["L", p, p + r],
+        ["Q", p, p, p + r, p],
+        ["Z"],
+      ];
+      detailCommands = [
+        ["M", w - p - fold, p],
+        ["L", w - p - fold, p + 4],
+        ["Q", w - p - fold, p + fold, w - p - 4, p + fold],
+        ["L", w - p, p + fold],
+      ];
+    } else if (style === "diagonal") {
+      commands = [
+        ["M", p + r, p],
+        ["L", w - p, p],
+        ["L", w - p, h - p - r],
+        ["Q", w - p, h - p, w - p - r, h - p],
+        ["L", p, h - p],
+        ["L", p, p + r],
+        ["Q", p, p, p + r, p],
         ["Z"],
       ];
     } else {
@@ -247,16 +279,20 @@
         ["Z"],
       );
     }
-    commands = commands.map(([op, ...values]) => [
+    const transform = ([op, ...values]) => [
       op,
       ...values.map((n, i) =>
         i % 2 === 0 ? offset + (mirror ? w - n : n) : n,
       ),
-    ]);
+    ];
+    commands = commands.map(transform);
+    detailCommands = detailCommands.map(transform);
     return {
       width: b.width,
       height: h,
       commands,
+      detailCommands,
+      detailPath: detailCommands.map((c) => c.join(" ")).join(" "),
       path: commands.map((c) => c.join(" ")).join(" "),
       stretch: { x: offset + b.stretch.x, y: b.stretch.y },
     };
