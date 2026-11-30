@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>톡테마 컬러 스튜디오</title>
-    <link rel="stylesheet" href="style.css?v=20261130-editor2" />
+    <link rel="stylesheet" href="style.css?v=20261130-neutral2" />
   </head>
   <body>
     <main>
@@ -22,13 +22,9 @@
       </header>
       <section class="intro">
         <div>
-          <span class="eyebrow">YOUR THEME, YOUR STORY</span>
-          <h1>세 화면에 담는<br /><em>나만의 카카오톡</em></h1>
+          <h1>세 화면에 담는 나만의 카카오톡</h1>
         </div>
-        <p>
-          색상부터 작은 아이콘까지, 화면을 보며 하나씩.<br />아이폰과 안드로이드
-          파일은 각 기기에 맞게 생성합니다.
-        </p>
+        <p>디자인을 고르고, 원하는 기기로 저장하세요.</p>
       </section>
       <section class="project-bar" aria-label="작업 보관">
         <label
@@ -37,21 +33,13 @@
         <div class="project-actions">
           <button id="new-project" data-ready disabled>새 작업</button
           ><button id="save-project" data-ready disabled>임시저장</button
-          ><button id="load-project" data-ready disabled>작업 불러오기</button
-          ><button id="backup-project" data-ready disabled>원본 백업</button
-          ><label class="button-label" for="import-project">백업 불러오기</label
-          ><input
-            id="import-project"
-            class="sr-only"
-            type="file"
-            accept=".json,application/json"
-          />
+          ><button id="load-project" data-ready disabled>작업 불러오기</button>
         </div>
         <span id="save-status" role="status">작업 준비 중…</span>
       </section>
       <p class="storage-note">
-        계정 없이 이 기기·브라우저에 저장합니다. 다른 기기로 옮기거나 브라우저
-        데이터를 지우기 전에는 원본을 백업해주세요.
+        이 기기·브라우저에만 저장됩니다. 브라우저 데이터를 삭제하면 저장한
+        작업도 사라집니다.
       </p>
       <section class="workspace">
         <section class="preview-area" aria-label="테마 미리보기">
@@ -59,13 +47,6 @@
             <div>
               <span class="step">01 — LIVE PREVIEW</span>
               <h2>세 화면 미리보기</h2>
-            </div>
-            <div class="segmented" aria-label="미리보기 기기">
-              <button data-preview-platform="ios" aria-pressed="true">
-                아이폰</button
-              ><button data-preview-platform="android" aria-pressed="false">
-                갤럭시
-              </button>
             </div>
           </div>
           <nav class="mobile-preview-tabs" aria-label="미리볼 화면">
@@ -153,66 +134,86 @@
         </p>
         <div id="project-list"></div>
       </dialog>
-      <dialog id="install-modal">
+      <dialog
+        id="install-modal"
+        class="installation-dialog"
+        aria-labelledby="install-title"
+      >
         <div class="dialog-head">
-          <h2>테마 설치법</h2>
+          <div>
+            <h2 id="install-title">테마 설치법</h2>
+            <p>파일을 받은 뒤, 사용하는 기기의 안내를 따라주세요.</p>
+          </div>
           <button class="modal-close" data-close-dialog aria-label="닫기">
             ×
           </button>
         </div>
-        <div class="segmented" role="tablist">
-          <button data-guide-tab="ios" role="tab" aria-selected="true">
-            아이폰</button
-          ><button data-guide-tab="android" role="tab" aria-selected="false">
-            안드로이드
-          </button>
+        <div class="installation-grid">
+          <article
+            class="install-card"
+            data-guide-panel="ios"
+            aria-labelledby="guide-ios-title"
+          >
+            <header>
+              <span class="file-kind">.ktheme</span>
+              <h3 id="guide-ios-title">아이폰</h3>
+              <p>카카오톡에서 테마 파일 열기</p>
+            </header>
+            <ol>
+              <li>아이폰 저장을 눌러 .ktheme 파일을 받으세요.</li>
+              <li>
+                파일 앱이나 Safari 다운로드 목록에서 카카오톡으로 열기를
+                선택하세요.
+              </li>
+              <li>카카오톡 설정 → 테마에서 받은 테마를 적용하세요.</li>
+              <li>앱 잠금을 켜고 잠금화면의 배경·표시·키패드를 확인하세요.</li>
+            </ol>
+          </article>
+          <article
+            class="install-card"
+            data-guide-panel="android"
+            aria-labelledby="guide-android-title"
+          >
+            <header>
+              <span class="file-kind">APK</span>
+              <h3 id="guide-android-title">안드로이드</h3>
+              <p>테마 앱 설치 후 적용하기</p>
+            </header>
+            <ol>
+              <li>
+                안드로이드 저장을 누르고 생성이 끝날 때까지 페이지를 열어두세요.
+              </li>
+              <li>
+                저장 준비 완료가 표시되면 같은 버튼을 다시 눌러 APK를
+                저장하세요. 링크는 약 25분 유효합니다.
+              </li>
+              <li>
+                휴대폰에서 APK를 열고 설치하세요. 필요한 경우 해당 파일 앱의 이
+                출처 허용을 켜세요.
+              </li>
+              <li>설치한 테마 앱이나 카카오톡 설정 → 테마에서 적용하세요.</li>
+              <li>
+                Android 잠금 리소스도 포함합니다. 기기·카카오톡 버전에 따른 실제
+                적용 여부를 확인해주세요.
+              </li>
+            </ol>
+          </article>
         </div>
-        <section data-guide-panel="ios">
-          <ol>
-            <li>아이폰 저장을 눌러 .ktheme 파일을 받으세요.</li>
-            <li>
-              파일 앱이나 Safari 다운로드 목록에서 카카오톡으로 열기를
-              선택하세요.
-            </li>
-            <li>카카오톡 설정 → 테마에서 받은 테마를 적용하세요.</li>
-            <li>앱 잠금을 켜고 잠금화면의 배경·표시·키패드를 확인하세요.</li>
-          </ol>
-        </section>
-        <section data-guide-panel="android" hidden>
-          <ol>
-            <li>
-              안드로이드 저장을 누르고 생성이 끝날 때까지 페이지를 열어두세요.
-            </li>
-            <li>
-              저장 준비 완료가 표시되면 같은 버튼을 다시 눌러 APK를 저장하세요.
-              링크는 약 25분 유효합니다.
-            </li>
-            <li>
-              휴대폰에서 APK를 열고 설치하세요. 필요한 경우 해당 파일 앱의 이
-              출처 허용을 켜세요.
-            </li>
-            <li>설치한 테마 앱이나 카카오톡 설정 → 테마에서 적용하세요.</li>
-            <li>
-              Android 잠금 리소스도 포함합니다. 기기·카카오톡 버전에 따른 실제
-              적용 여부를 확인해주세요.
-            </li>
-          </ol>
-        </section>
       </dialog>
       <div class="toast" id="toast" role="status" hidden></div>
     </main>
     <script src="template-data.js"></script>
     <script src="sample-theme-css.js"></script>
-    <script src="android-config.js?v=20261130-editor2"></script>
-    <script src="theme-design.js?v=20261130-editor2"></script>
-    <script src="theme-utils.js?v=20261130-editor2"></script>
-    <script src="theme-icons.js?v=20261130-editor2"></script>
-    <script src="theme-store.js?v=20261130-editor2"></script>
-    <script src="ios-export.js?v=20261130-editor2"></script>
-    <script src="android-project.js?v=20261130-editor2"></script>
-    <script src="android-export.js?v=20261130-editor2"></script>
-    <script src="editor-preview.js?v=20261130-editor2"></script>
-    <script src="editor-controls.js?v=20261130-editor2"></script>
-    <script src="app.js?v=20261130-editor2"></script>
+    <script src="android-config.js?v=20261130-neutral2"></script>
+    <script src="theme-design.js?v=20261130-neutral2"></script>
+    <script src="theme-utils.js?v=20261130-neutral2"></script>
+    <script src="theme-icons.js?v=20261130-neutral2"></script>
+    <script src="theme-store.js?v=20261130-neutral2"></script>
+    <script src="ios-export.js?v=20261130-neutral2"></script>
+    <script src="android-project.js?v=20261130-neutral2"></script>
+    <script src="android-export.js?v=20261130-neutral2"></script>
+    <script src="editor-preview.js?v=20261130-neutral2"></script>
+    <script src="editor-controls.js?v=20261130-neutral2"></script>
+    <script src="app.js?v=20261130-neutral2"></script>
   </body>
 </html>

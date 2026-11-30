@@ -1,11 +1,11 @@
 :root {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
-  color: #363343;
-  background: #f6f5f9;
+  color: #202124;
+  background: #f7f8fa;
   font-synthesis: none;
-  --accent: #82749c;
-  --line: #e6e3ed;
+  --accent: #202124;
+  --line: #e2e5e9;
 }
 * {
   box-sizing: border-box;
@@ -31,8 +31,8 @@ button,
 }
 button:hover,
 .button-label:hover {
-  background: #f1edf8;
-  border-color: #b9abc9;
+  background: #f0f2f4;
+  border-color: #b8bec7;
 }
 button:disabled {
   opacity: 0.4;
@@ -41,14 +41,14 @@ button:disabled {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #b6a1d5;
+  outline: 3px solid #64748b;
   outline-offset: 2px;
 }
 button[aria-selected="true"],
 button[aria-pressed="true"] {
-  background: #ebe4f5;
-  color: #66517f;
-  border-color: #b7a5ce;
+  background: #eceff2;
+  color: #202124;
+  border-color: #c6ccd3;
 }
 main {
   max-width: 1600px;
@@ -56,7 +56,7 @@ main {
   padding: 0 38px;
 }
 .topbar {
-  height: 82px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -64,7 +64,7 @@ main {
 }
 .brand {
   text-decoration: none;
-  color: #363343;
+  color: #202124;
   font-size: 21px;
   font-weight: 750;
   letter-spacing: -1px;
@@ -73,13 +73,13 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #8d7aa8;
+  background: #202124;
   color: #fff;
   border-radius: 12px;
   width: 34px;
   height: 34px;
   margin-right: 9px;
-  font-size: 27px;
+  font-size: 24px;
 }
 .brand small {
   font-size: 12px;
@@ -95,36 +95,31 @@ main {
   padding: 11px 17px;
 }
 #export {
-  background: #e9e0f5;
-  border-color: #d1c1e5;
+  background: #ffffff;
+  border-color: #cfd4da;
 }
 #exportAndroid {
-  background: #7e6b98;
+  background: #202124;
   color: white;
-  border-color: #7e6b98;
+  border-color: #202124;
 }
 .intro {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 30px 0 22px;
+  padding: 20px 0 16px;
 }
-.eyebrow,
 .step {
   font-size: 10px;
   letter-spacing: 2px;
   font-weight: 700;
-  color: #9584ad;
+  color: #717782;
 }
 h1 {
-  font-size: 32px;
+  font-size: 26px;
   line-height: 1.35;
   letter-spacing: -1.4px;
-  margin: 10px 0;
-}
-h1 em {
-  font-style: normal;
-  color: #8d79a5;
+  margin: 0;
 }
 h2 {
   font-size: 18px;
@@ -137,7 +132,7 @@ h3 {
 }
 .intro p {
   font-size: 13px;
-  color: #8e8898;
+  color: #747b85;
   line-height: 1.8;
 }
 .project-bar {
@@ -155,14 +150,14 @@ h3 {
   align-items: center;
   gap: 10px;
   font-size: 11px;
-  color: #8c8496;
+  color: #69717c;
 }
 .project-bar input {
   width: 145px;
   border: 0;
   border-bottom: 1px solid var(--line);
   padding: 7px 3px;
-  color: #363343;
+  color: #202124;
   background: transparent;
   outline-offset: 3px;
 }
@@ -174,11 +169,11 @@ h3 {
 #save-status {
   margin-left: auto;
   font-size: 11px;
-  color: #8b7c9a;
+  color: #56616d;
 }
 .storage-note {
   font-size: 11px;
-  color: #948d9e;
+  color: #6f7882;
   margin: 10px 3px 22px;
 }
 .workspace {
@@ -199,20 +194,6 @@ h3 {
   justify-content: space-between;
   margin-bottom: 24px;
 }
-.segmented {
-  display: flex;
-  gap: 3px;
-  padding: 4px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: #eeebf2;
-}
-.segmented button {
-  border-color: transparent;
-  background: transparent;
-  padding: 7px 11px;
-  font-size: 11px;
-}
 .phone-pair {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -229,20 +210,20 @@ h3 {
 .phone-card h3 {
   text-align: center;
   font-size: 12px;
-  color: #9b91a6;
+  color: #707985;
   font-weight: 500;
   margin: 0 0 12px;
 }
 .phone-card.focused h3 {
-  color: #70617f;
+  color: #202124;
 }
 .phone {
   border: 5px solid #fff;
   border-radius: 29px;
   background: #fff;
   box-shadow:
-    0 15px 35px #40344d0c,
-    0 0 0 1px #e8e3ed;
+    0 15px 35px #10182008,
+    0 0 0 1px #e0e4e8;
   position: relative;
   overflow: hidden;
 }
@@ -253,7 +234,7 @@ h3 {
   align-items: center;
   padding: 0 13px;
   font-size: 8px;
-  color: #53475b;
+  color: #4c5663;
   font-weight: 600;
   background: #fff;
 }
@@ -269,7 +250,7 @@ h3 {
   left: 36%;
   width: 28%;
   height: 3px;
-  background: #403948;
+  background: #272b31;
   border-radius: 4px;
 }
 .chat-screen,
@@ -336,7 +317,7 @@ h3 {
 }
 .messages time {
   font-size: 6px;
-  color: #9c93a7;
+  color: #737c86;
   align-self: flex-end;
 }
 .inputbar {
@@ -357,7 +338,7 @@ h3 {
 .friend-search {
   font-size: 8px;
   background: #ffffff55;
-  color: #98909c;
+  color: #747c86;
   padding: 7px;
   margin: 3px 9px 12px;
   border-radius: 7px;
@@ -486,7 +467,7 @@ h3 {
 .preview-foot {
   font-size: 10px;
   line-height: 1.6;
-  color: #9b92a4;
+  color: #717b86;
   margin: 16px 3px;
 }
 .editor {
@@ -514,10 +495,10 @@ h3 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 3px;
-  background: #f8f6fb;
+  background: #f8f9fa;
   padding: 7px 12px;
-  border-top: 1px solid #f0ecf4;
-  border-bottom: 1px solid #f0ecf4;
+  border-top: 1px solid #edf0f2;
+  border-bottom: 1px solid #edf0f2;
 }
 .editor-tabs button {
   font-size: 11px;
@@ -530,7 +511,7 @@ h3 {
 }
 .panel-note {
   font-size: 11px;
-  color: #9a90a4;
+  color: #69747f;
   line-height: 1.7;
 }
 .setting-row {
@@ -538,7 +519,7 @@ h3 {
   align-items: center;
   gap: 6px;
   min-height: 56px;
-  border-bottom: 1px solid #f1eef5;
+  border-bottom: 1px solid #eef0f3;
 }
 .setting-row > label {
   flex: 1;
@@ -558,15 +539,15 @@ h3 {
 }
 .setting-row code {
   font-size: 9px;
-  color: #a297ad;
+  color: #75808d;
   width: 50px;
 }
 .quiet {
   font-size: 9px;
   padding: 5px;
   border: 0;
-  color: #9b90a8;
-  background: #f8f6fa;
+  color: #67737f;
+  background: #f5f6f7;
 }
 fieldset {
   border: 1px solid var(--line);
@@ -579,7 +560,7 @@ legend {
   font-size: 11px;
   font-weight: 650;
   padding: 0 6px;
-  color: #776487;
+  color: #46515d;
 }
 fieldset > button {
   margin: 3px;
@@ -600,7 +581,7 @@ fieldset h3 {
 .photo-control small {
   display: block;
   font-size: 10px;
-  color: #a296ac;
+  color: #737e8a;
   margin-top: 10px;
 }
 .upload-button,
@@ -611,7 +592,7 @@ fieldset h3 {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 10px;
-  background: #faf8fd;
+  background: #f8f9fa;
 }
 .upload-button input {
   display: none;
@@ -626,7 +607,7 @@ fieldset h3 {
 }
 .slider-label input {
   width: 65%;
-  accent-color: #8a73a5;
+  accent-color: #374151;
 }
 .check-label {
   font-size: 11px;
@@ -635,7 +616,7 @@ fieldset h3 {
   align-items: center;
 }
 .check-label input {
-  accent-color: #8a73a5;
+  accent-color: #374151;
 }
 .select-label {
   display: flex;
@@ -647,7 +628,7 @@ fieldset h3 {
   border: 1px solid var(--line);
   padding: 7px;
   border-radius: 7px;
-  background: #fbfaff;
+  background: #fbfcfd;
   font-size: 11px;
 }
 .tab-icon-setting {
@@ -658,7 +639,7 @@ fieldset h3 {
   font-size: 11px;
 }
 .tab-icon {
-  background: #827492;
+  background: #56616e;
 }
 details {
   border: 1px solid var(--line);
@@ -672,7 +653,7 @@ summary {
 }
 footer {
   font-size: 10px;
-  color: #a298ad;
+  color: #77818c;
   padding: 24px 0 35px;
   border-top: 1px solid var(--line);
   margin-top: 18px;
@@ -683,11 +664,11 @@ dialog {
   max-width: 540px;
   width: 90%;
   padding: 25px;
-  color: #51465c;
-  box-shadow: 0 30px 100px #30223933;
+  color: #303842;
+  box-shadow: 0 30px 100px #11182720;
 }
 dialog::backdrop {
-  background: #30223955;
+  background: #11182766;
 }
 .dialog-head {
   display: flex;
@@ -715,13 +696,13 @@ dialog li {
   left: 50%;
   transform: translateX(-50%);
   max-width: 90vw;
-  background: #564663;
+  background: #242a32;
   color: white;
   padding: 14px 24px;
   border-radius: 12px;
   z-index: 100;
   font-size: 12px;
-  box-shadow: 0 8px 30px #30223922;
+  box-shadow: 0 8px 30px #1118271a;
 }
 .sr-only {
   position: absolute;
@@ -833,10 +814,10 @@ dialog li {
     font-size: 10px;
   }
   .intro {
-    padding-top: 25px;
+    padding-top: 16px;
   }
   .intro h1 {
-    font-size: 27px;
+    font-size: 24px;
   }
   .intro p {
     display: none;
@@ -900,7 +881,7 @@ dialog li {
     display: block;
   }
   .preview-foot {
-    margin: 10px 0;
+    margin: 0;
   }
   .storage-note {
     line-height: 1.6;
@@ -916,7 +897,7 @@ dialog li {
 }
 @media (max-width: 490px) {
   .intro h1 {
-    font-size: 25px;
+    font-size: 20px;
   }
   .brand > span {
     width: 26px;
@@ -930,10 +911,6 @@ dialog li {
   }
   .preview-heading h2 {
     font-size: 16px;
-  }
-  .segmented button {
-    font-size: 10px;
-    padding: 6px 8px;
   }
 }
 
@@ -1087,7 +1064,7 @@ dialog li {
 #project-count {
   font-size: 12px;
   font-weight: 400;
-  color: #aaa1b1;
+  color: #7b8490;
   margin-left: 5px;
 }
 .new-theme-card {
@@ -1099,7 +1076,7 @@ dialog li {
   width: 100%;
   height: 108px;
   margin: 14px 0 24px;
-  background: #f6f4f8;
+  background: #f4f6f8;
   border: 0;
   border-radius: 18px;
 }
@@ -1110,7 +1087,7 @@ dialog li {
   width: 40px;
   height: 40px;
   border-radius: 14px;
-  background: #756187;
+  background: #202124;
   color: white;
   font-size: 29px;
   font-weight: 400;
@@ -1136,14 +1113,14 @@ dialog li {
   display: block;
   aspect-ratio: 1/1;
   width: 100%;
-  border: 1px solid #ede8f2;
+  border: 1px solid #e6e9ed;
   border-radius: 18px;
   position: relative;
   overflow: hidden;
   background-size: cover;
 }
 .project-card:hover .project-cover {
-  box-shadow: 0 0 0 2px #b9a6d1;
+  box-shadow: 0 0 0 2px #8f9aaa;
 }
 .project-card > b {
   display: block;
@@ -1155,7 +1132,7 @@ dialog li {
 }
 .project-card > small {
   font-size: 10px;
-  color: #a396af;
+  color: #7b8490;
 }
 .project-mini-bubble {
   position: absolute;
@@ -1164,7 +1141,7 @@ dialog li {
   width: 53%;
   height: 19%;
   border: 1px solid;
-  box-shadow: 0 2px 6px #30223908;
+  box-shadow: 0 2px 6px #11182708;
 }
 .project-mini-bubble.send {
   left: 37%;
@@ -1212,5 +1189,131 @@ dialog li {
   }
   .new-theme-card {
     height: 100px;
+  }
+}
+/* Compact editor chrome: whitespace belongs to the working canvas. */
+.intro h1 {
+  white-space: nowrap;
+  font-weight: 650;
+  letter-spacing: -1.1px;
+}
+.intro p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+button,
+.button-label {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+.header-actions button:active,
+.project-actions button:active {
+  transform: translateY(1px);
+}
+.project-card {
+  transition: transform 0.15s;
+}
+.project-card:hover {
+  transform: translateY(-2px);
+}
+.installation-dialog {
+  max-width: 880px;
+  background: #f8f9fb;
+  max-height: 90svh;
+  overflow: auto;
+  padding: 24px;
+}
+.installation-dialog .dialog-head {
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+.installation-dialog .dialog-head h2 {
+  font-size: 22px;
+  margin: 0 0 5px;
+}
+.installation-dialog .dialog-head p {
+  margin: 0;
+  color: #69747f;
+  font-size: 12px;
+}
+.installation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.install-card {
+  border: 1px solid #dfe3e8;
+  border-radius: 14px;
+  padding: 24px;
+  background: #fff;
+  min-width: 0;
+}
+.install-card header {
+  padding-bottom: 18px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #edf0f2;
+}
+.file-kind {
+  display: inline-block;
+  padding: 5px 8px;
+  background: #f1f3f5;
+  border: 1px solid #e3e7eb;
+  border-radius: 6px;
+  color: #56616e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.install-card h3 {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  margin: 13px 0 4px;
+  color: #202124;
+}
+.install-card header p {
+  margin: 0;
+  color: #69747f;
+  font-size: 12px;
+}
+.install-card ol {
+  margin: 0;
+  padding-left: 18px;
+}
+.install-card li {
+  padding-left: 4px;
+  margin-bottom: 14px;
+  line-height: 1.8;
+  font-size: 12px;
+}
+.install-card li:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 600px) {
+  .installation-dialog {
+    padding: 18px;
+    width: 94%;
+  }
+  .installation-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .install-card {
+    padding: 20px;
+  }
+  .installation-dialog .dialog-head h2 {
+    font-size: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .button-label,
+  .project-card {
+    transition: none;
+  }
+  .project-card:hover {
+    transform: none;
   }
 }

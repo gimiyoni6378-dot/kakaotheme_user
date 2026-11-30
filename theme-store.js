@@ -12,7 +12,7 @@
           request.onerror = () =>
             reject(
               Error(
-                "브라우저 저장소를 열 수 없습니다. 원본 백업을 사용해주세요.",
+                "브라우저 저장소를 열 수 없습니다. 브라우저의 저장 설정을 확인해주세요.",
               ),
             );
         }).then((db) => (database = db));
@@ -28,7 +28,7 @@
       tx.onerror = tx.onabort = () =>
         reject(
           Error(
-            "임시저장에 실패했습니다. 저장 공간을 확인하고 원본을 백업해주세요.",
+            "임시저장에 실패했습니다. 브라우저의 저장 공간과 설정을 확인해주세요.",
           ),
         );
     });
@@ -69,23 +69,5 @@
       s ? s.get(id) : fallback().find((x) => x.id === id),
     );
   }
-  function backup(design) {
-    return new Blob(
-      [JSON.stringify({ format: "talktheme-project", version: 1, design })],
-      { type: "application/json" },
-    );
-  }
-  function restore(text) {
-    if (text.length > 80_000_000) throw Error("백업 파일이 너무 큽니다.");
-    const value = JSON.parse(text);
-    if (
-      value.format !== "talktheme-project" ||
-      value.version !== 1 ||
-      !value.design ||
-      typeof value.design !== "object"
-    )
-      throw Error("지원하지 않는 원본 백업입니다.");
-    return THEME_DESIGN.normalize(value.design);
-  }
-  window.THEME_STORE = { ready, list, save, load, backup, restore };
+  window.THEME_STORE = { ready, list, save, load };
 })();

@@ -30,7 +30,7 @@ async function storage() {
     localStorage,
   };
 }
-test("local projects preserve independent settings and backup restores images and crop", async () => {
+test("local projects preserve independent settings, images and crop", async () => {
   const { store, model } = await storage();
   const first = model.normalize({
     projectId: "12345678-first",
@@ -53,13 +53,11 @@ test("local projects preserve independent settings and backup restores images an
   await store.save(second);
   assert.equal((await store.list()).length, 2);
   assert.equal((await store.load(first.projectId)).name, "첫 작업");
-  const saved = (await store.load(first.projectId)).design,
-    restored = store.restore(await store.backup(saved).text());
+  const restored = (await store.load(first.projectId)).design;
   assert.equal(restored.details.lockBg, "#123456");
   assert.equal(restored.tabs.Friends.normal, "#234567");
   assert.equal(restored.images.chat.crop.zoom, 2);
   assert.equal(restored.projectId, first.projectId);
-  assert.throws(() => store.restore('{"format":"other","version":1}'));
 });
 test("storage failure is reported instead of claiming autosave succeeded", async () => {
   const { store, model, localStorage } = await storage();

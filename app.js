@@ -4,7 +4,6 @@ let s = null,
   activeTab = "all",
   previewScreen = "chat",
   selectedTab = "Friends",
-  previewPlatform = "ios",
   digits = 2,
   pressed = null;
 let saveTimer,
@@ -72,7 +71,7 @@ async function saveNow() {
       $("#save-status").textContent = "이 브라우저에 임시저장됨";
     return true;
   } catch (error) {
-    $("#save-status").textContent = "저장 실패 · 원본 백업 필요";
+    $("#save-status").textContent = "저장 실패 · 저장 공간 확인";
     toast(error.message);
     throw error;
   }
@@ -81,7 +80,6 @@ function preview() {
   if (!s) return;
   androidInvalidateDownload();
   window.PREVIEW_READY = THEME_PREVIEW.render(current(), {
-    platform: previewPlatform,
     active: activeTab,
     screen: previewScreen,
     selectedTab,
@@ -99,14 +97,6 @@ function render() {
       button.setAttribute(
         "aria-selected",
         String(button.dataset.editorTab === activeTab),
-      ),
-    );
-  document
-    .querySelectorAll("[data-preview-platform]")
-    .forEach((button) =>
-      button.setAttribute(
-        "aria-pressed",
-        String(button.dataset.previewPlatform === previewPlatform),
       ),
     );
   $("#undo").disabled = !undoStack.length;
@@ -244,11 +234,6 @@ document.addEventListener("click", async (event) => {
     preview();
     return;
   }
-  if (button.dataset.previewPlatform) {
-    previewPlatform = button.dataset.previewPlatform;
-    render();
-    return;
-  }
   if (button.dataset.bubbleStyle) {
     commit((v) => (v.bubbleStyle = button.dataset.bubbleStyle));
     return;
@@ -366,25 +351,6 @@ document.addEventListener("change", async (event) => {
     }
     return;
   }
-  if (el.id === "import-project") {
-    const file = el.files?.[0];
-    if (!file) return;
-    try {
-      if (file.size > 80_000_000) throw Error("백업 파일이 너무 큽니다.");
-      const restored = THEME_STORE.restore(await file.text());
-      await saveNow();
-      s = restored;
-      s.projectId ||= projectId();
-      undoStack.length = redoStack.length = 0;
-      persist();
-      render();
-      await saveNow();
-      toast("원본 백업을 불러왔습니다.");
-    } catch (error) {
-      toast(error.message);
-    }
-    el.value = "";
-  }
 });
 $("#undo").onclick = () => {
   if (!undoStack.length) return;
@@ -422,8 +388,6 @@ $("#new-project").onclick = async () => {
     toast(error.message);
   }
 };
-$("#backup-project").onclick = () =>
-  download(THEME_STORE.backup(current()), safeName(s.name) + ".talktheme.json");
 $("#export").onclick = async () => {
   const button = $("#export");
   button.disabled = true;
@@ -441,21 +405,6 @@ $("#export").onclick = async () => {
 };
 $("#exportAndroid").onclick = exportAndroidApk;
 $("#installGuide").onclick = () => $("#install-modal").showModal();
-document.querySelectorAll("[data-guide-tab]").forEach(
-  (button) =>
-    (button.onclick = () => {
-      document
-        .querySelectorAll("[data-guide-tab]")
-        .forEach((b) => b.setAttribute("aria-selected", String(b === button)));
-      document
-        .querySelectorAll("[data-guide-panel]")
-        .forEach(
-          (panel) =>
-            (panel.hidden =
-              panel.dataset.guidePanel !== button.dataset.guideTab),
-        );
-    }),
-);
 window.addEventListener("pagehide", () => {
   if (s) saveNow().catch(() => {});
 });
