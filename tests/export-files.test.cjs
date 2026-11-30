@@ -737,6 +737,28 @@ require("node:test")(
       "s=structuredClone(unitDesign);activeTab='all';render()",
       context,
     );
+    // Mobile color editing stays open; only Done commits the draft.
+    const colorInput = w.document.querySelector(
+      'input[type="color"][data-edit="bg"]',
+    );
+    const originalColor = w.current().bg;
+    colorInput.click();
+    const colorDialog = w.document.querySelector("#color-dialog");
+    assert(colorDialog.open);
+    const hex = w.document.querySelector("#color-hex");
+    hex.value = "#123456";
+    hex.dispatchEvent(new w.Event("input", { bubbles: true }));
+    hex.dispatchEvent(new w.Event("change", { bubbles: true }));
+    assert(colorDialog.open);
+    assert.equal(w.current().bg, originalColor);
+    w.document.querySelector("#color-done").click();
+    assert.equal(w.current().bg, "#123456");
+    assert(!colorDialog.open);
+    w.document.querySelector('input[type="color"][data-edit="bg"]').click();
+    hex.value = "#ABCDEF";
+    hex.dispatchEvent(new w.Event("input", { bubbles: true }));
+    colorDialog.querySelector("[data-close-dialog]").click();
+    assert.equal(w.current().bg, "#123456");
     for (const style of ["folded", "diagonal"]) {
       w.document.querySelector(`[data-bubble-style="${style}"]`).click();
       const selected = w.current();

@@ -218,7 +218,42 @@ async function normalizeUserImage(file, key) {
     image.close();
   }
 }
+let colorDraft = null;
+function syncColorDialog(value) {
+  colorDraft.value = value.toUpperCase();
+  $("#color-hex").value = colorDraft.value;
+  $("#color-swatch").style.backgroundColor = value;
+  $("#color-error").textContent = "";
+  document.querySelectorAll("[data-color-channel]").forEach((slider, i) => {
+    slider.value = parseInt(value.slice(1 + i * 2, 3 + i * 2), 16);
+    slider.nextElementSibling.value = slider.value;
+  });
+}
 document.addEventListener("click", async (event) => {
+  const color = event.target.closest('input[type="color"][data-edit]');
+  if (color) {
+    event.preventDefault();
+    colorDraft = { path: color.dataset.edit, value: color.value };
+    $("#color-title").textContent = color.getAttribute("aria-label") + " 색상";
+    syncColorDialog(color.value);
+    $("#color-dialog").showModal();
+    return;
+  }
+  if (event.target.closest("#color-done")) {
+    const value = $("#color-hex").value.trim();
+    if (!/^#[0-9a-f]{6}$/i.test(value)) {
+      $("#color-error").textContent = "#과 6자리 색상 코드를 입력해주세요.";
+      return;
+    }
+    commit((v) => setPath(v, colorDraft.path, value.toUpperCase()));
+    $("#color-dialog").close();
+    try {
+      await saveNow();
+    } catch {
+      /* saveNow reports storage errors. */
+    }
+    return;
+  }
   const button = event.target.closest("button");
   if (!button || !s) return;
   if (button.hasAttribute("data-new-project")) {
@@ -344,6 +379,20 @@ document.addEventListener("click", async (event) => {
     button.closest("dialog").close();
 });
 document.addEventListener("input", (event) => {
+  if (event.target.hasAttribute("data-color-channel")) {
+    const value =
+      "#" +
+      [...document.querySelectorAll("[data-color-channel]")]
+        .map((slider) => Number(slider.value).toString(16).padStart(2, "0"))
+        .join("");
+    syncColorDialog(value);
+    return;
+  }
+  if (event.target.id === "color-hex") {
+    const value = event.target.value.trim();
+    if (/^#[0-9a-f]{6}$/i.test(value)) syncColorDialog(value);
+    return;
+  }
   const el = event.target,
     path = el.dataset.edit || (el.id === "name" ? "name" : null);
   if (!path || !s) return;
@@ -375,6 +424,9 @@ document.addEventListener("change", async (event) => {
   const el = event.target;
   editingPath = null;
   if (el.dataset.edit || el.id === "name") {
+    // Native color controls may emit change for every slider movement on iOS.
+    // Keep the originating node alive instead of dismissing the system picker.
+    if (el.type === "color") return;
     s = THEME_DESIGN.normalize(s);
     render();
     return;
