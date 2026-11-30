@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "defaults": {
     "name": "컬러 초안",
     "bg": "#F2EFF8",
@@ -74,32 +74,29 @@
   "ios": {
     "styles": {
       "TabBarStyle-Main": {
-        "background-color": "$main",
-        "-background-sidebar-color": "$main"
+        "background-color": "$tabBg",
+        "-background-sidebar-color": "$tabBg"
       },
       "HeaderStyle-Main": {
-        "-ios-text-color": "$ink",
+        "-ios-text-color": "$nameInk",
         "-ios-tab-text-color": "$accent",
         "-ios-tab-highlighted-text-color": "$ink"
       },
       "MainViewStyle-Primary": {
-        "background-color": "$main",
-        "-ios-text-color": "$ink",
+        "background-color": "$friendBg",
+        "-ios-text-color": "$nameInk",
         "-ios-highlighted-text-color": "$accent",
-        "-ios-description-text-color": "$ink",
+        "-ios-description-text-color": "$statusInk",
         "-ios-description-highlighted-text-color": "$accent",
-        "-ios-paragraph-text-color": "$ink",
+        "-ios-paragraph-text-color": "$statusInk",
         "-ios-paragraph-highlighted-text-color": "$accent",
         "-ios-selected-background-color": "$accent"
       },
       "MainViewStyle-Secondary": {
-        "background-color": "$main"
+        "background-color": "$friendBg"
       },
       "SectionTitleStyle-Main": {
         "-ios-text-color": "$accent"
-      },
-      "FeatureStyle-Primary": {
-        "-ios-text-color": "$ink"
       },
       "ButtonStyle-Main": {
         "background-color": "$bg",
@@ -110,34 +107,34 @@
         "background-color": "$bg"
       },
       "InputBarStyle-Chat": {
-        "background-color": "$main",
+        "background-color": "$inputBg",
         "-ios-send-normal-background-color": "$accent",
-        "-ios-send-normal-foreground-color": "$ink",
+        "-ios-send-normal-foreground-color": "$inputIcon",
         "-ios-send-highlighted-background-color": "$accent",
         "-ios-send-highlighted-foreground-color": "$main",
-        "-ios-button-normal-foreground-color": "$accent",
+        "-ios-button-normal-foreground-color": "$inputIcon",
         "-ios-button-highlighted-foreground-color": "$ink",
-        "-ios-button-text-color": "$ink"
+        "-ios-button-text-color": "$inputInk"
       },
       "MessageCellStyle-Send": {
-        "-ios-text-color": "$ink",
-        "-ios-selected-text-color": "$ink",
-        "-ios-unread-text-color": "$accent"
+        "-ios-text-color": "$sendInk",
+        "-ios-selected-text-color": "$sendInk",
+        "-ios-unread-text-color": "$unread"
       },
       "MessageCellStyle-Receive": {
-        "-ios-text-color": "$ink",
-        "-ios-selected-text-color": "$ink",
-        "-ios-unread-text-color": "$accent"
+        "-ios-text-color": "$receiveInk",
+        "-ios-selected-text-color": "$receiveInk",
+        "-ios-unread-text-color": "$unread"
       },
       "BackgroundStyle-Passcode": {
-        "background-color": "$bg"
+        "background-color": "$lockBg"
       },
       "LabelStyle-PasscodeTitle": {
-        "-ios-text-color": "$ink"
+        "-ios-text-color": "$lockTitle"
       },
       "PasscodeStyle": {
-        "-ios-keypad-background-color": "$main",
-        "-ios-keypad-text-normal-color": "$ink"
+        "-ios-keypad-background-color": "$keypadBg",
+        "-ios-keypad-text-normal-color": "$keypadInk"
       },
       "BackgroundStyle-MessageNotificationBar": {
         "background-color": "$send"
@@ -167,27 +164,27 @@
   },
   "android": {
     "colors": {
-      "theme_header_color": "$ink",
+      "theme_header_color": "$nameInk",
       "theme_section_title_color": "$accent",
-      "theme_title_color": "$ink",
+      "theme_title_color": "$nameInk",
       "theme_title_pressed_color": "$accent",
-      "theme_paragraph_color": "$ink",
+      "theme_paragraph_color": "$statusInk",
       "theme_paragraph_pressed_color": "$accent",
-      "theme_description_color": "$ink",
+      "theme_description_color": "$statusInk",
       "theme_description_pressed_color": "$accent",
       "theme_feature_primary_color": "$accent",
       "theme_feature_primary_pressed_color": "$accent",
       "theme_feature_browse_tab_color": "$accent",
       "theme_feature_browse_tab_focused_color": "$ink",
-      "theme_background_color": "$main",
+      "theme_background_color": "$friendBg",
       "theme_chatroom_background_color": "$bg",
-      "theme_passcode_background_color": "$bg",
-      "theme_header_cell_color": "$main",
-      "theme_body_cell_color": "$main",
+      "theme_passcode_background_color": "$lockBg",
+      "theme_header_cell_color": "$friendBg",
+      "theme_body_cell_color": "$friendBg",
       "theme_body_cell_pressed_color": "$accent",
       "theme_body_cell_border_color": "$accent",
-      "theme_body_secondary_cell_color": "$main",
-      "theme_maintab_cell_color": "$main",
+      "theme_body_secondary_cell_color": "$friendBg",
+      "theme_maintab_cell_color": "$tabBg",
       "theme_tab_lightbannerbadge_background_color": "$accent",
       "theme_tab_bannerbadge_background_color": "$accent",
       "theme_direct_share_color": "$ink",
@@ -196,20 +193,20 @@
       "theme_notification_color": "$ink",
       "theme_notification_background_color": "$main",
       "theme_notification_background_pressed_color": "$accent",
-      "theme_passcode_color": "$ink",
-      "theme_passcode_keypad_color": "$ink",
-      "theme_passcode_keypad_pressed_color": "$accent",
-      "theme_passcode_keypad_background_color": "$main",
-      "theme_passcode_keypad_pressed_background_color": "$accent",
+      "theme_passcode_color": "$lockTitle",
+      "theme_passcode_keypad_color": "$keypadInk",
+      "theme_passcode_keypad_pressed_color": "$lockPress",
+      "theme_passcode_keypad_background_color": "$keypadBg",
+      "theme_passcode_keypad_pressed_background_color": "$lockPress",
       "theme_passcode_pattern_line_color": "$accent",
-      "theme_chatroom_bubble_me_color": "$ink",
-      "theme_chatroom_bubble_you_color": "$ink",
-      "theme_chatroom_unread_count_color": "$accent",
-      "theme_chatroom_input_bar_color": "$ink",
-      "theme_chatroom_input_bar_background_color": "$main",
-      "theme_chatroom_input_bar_menu_icon_color": "$accent",
+      "theme_chatroom_bubble_me_color": "$sendInk",
+      "theme_chatroom_bubble_you_color": "$receiveInk",
+      "theme_chatroom_unread_count_color": "$unread",
+      "theme_chatroom_input_bar_color": "$inputInk",
+      "theme_chatroom_input_bar_background_color": "$inputBg",
+      "theme_chatroom_input_bar_menu_icon_color": "$inputIcon",
       "theme_chatroom_input_bar_menu_button_color": "$accent",
-      "theme_chatroom_input_bar_send_icon_color": "$ink",
+      "theme_chatroom_input_bar_send_icon_color": "$inputIcon",
       "theme_chatroom_input_bar_send_button_color": "$accent",
       "theme_button_background_color": "$accent",
       "theme_button_pressed_background_color": "$accent",
@@ -236,6 +233,104 @@
     "color.ink",
     "bubble.square",
     "bubble.rounded",
-    "chat.image"
+    "chat.image",
+    "colors.detail",
+    "tabs.colors",
+    "bubbles.states",
+    "friends.image",
+    "lock.editor",
+    "images.crop"
+  ],
+  "detailColors": [
+    {
+      "key": "friendBg",
+      "label": "친구 목록 배경",
+      "group": "friends",
+      "fallback": "main"
+    },
+    {
+      "key": "tabBg",
+      "label": "하단 탭 배경",
+      "group": "friends",
+      "fallback": "main"
+    },
+    {
+      "key": "nameInk",
+      "label": "친구 이름·상단 아이콘",
+      "group": "friends",
+      "fallback": "ink"
+    },
+    {
+      "key": "statusInk",
+      "label": "상태 메시지",
+      "group": "friends",
+      "fallback": "ink"
+    },
+    {
+      "key": "sendInk",
+      "label": "내 메시지 글자",
+      "group": "chat",
+      "fallback": "ink"
+    },
+    {
+      "key": "receiveInk",
+      "label": "상대 메시지 글자",
+      "group": "chat",
+      "fallback": "ink"
+    },
+    {
+      "key": "unread",
+      "label": "읽지 않은 숫자",
+      "group": "chat",
+      "fallback": "accent"
+    },
+    {
+      "key": "inputBg",
+      "label": "입력창 배경",
+      "group": "chat",
+      "fallback": "main"
+    },
+    {
+      "key": "inputInk",
+      "label": "입력창 글자",
+      "group": "chat",
+      "fallback": "ink"
+    },
+    {
+      "key": "inputIcon",
+      "label": "입력창 아이콘",
+      "group": "chat",
+      "fallback": "accent"
+    },
+    {
+      "key": "lockBg",
+      "label": "잠금화면 배경",
+      "group": "lock",
+      "fallback": "bg"
+    },
+    {
+      "key": "lockTitle",
+      "label": "잠금화면 안내 글자",
+      "group": "lock",
+      "fallback": "ink"
+    },
+    {
+      "key": "keypadBg",
+      "label": "키패드 배경",
+      "group": "lock",
+      "fallback": "main"
+    },
+    {
+      "key": "keypadInk",
+      "label": "키패드 숫자",
+      "group": "lock",
+      "fallback": "ink"
+    },
+    {
+      "key": "lockPress",
+      "label": "키패드 누름 효과",
+      "group": "lock",
+      "fallback": "accent"
+    }
   ]
 }

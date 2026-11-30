@@ -8,8 +8,8 @@ from pathlib import Path
 from bubbles import DESIGN_FILE, SPEC, parse_design, apply_design
 
 TEMPLATE = Path(__file__).with_name('template.zip')
-MAX_UPLOAD = 10 * 1024 * 1024
-MAX_EXPANDED = 24 * 1024 * 1024
+MAX_UPLOAD = 24 * 1024 * 1024
+MAX_EXPANDED = 64 * 1024 * 1024
 PACKAGE = re.compile(r'com\.talktheme\.studio\.[a-z][a-z0-9]{0,31}')
 
 
@@ -39,7 +39,7 @@ def validate_resource(name, data, original):
     if name.endswith('.png') and name.startswith(('src/main/theme/', 'src/main/res/mipmap-')):
         if len(data) < 33 or data[:8] != b'\x89PNG\r\n\x1a\n' or data[12:16] != b'IHDR':
             raise ValueError('PNG 이미지가 올바르지 않습니다.')
-        common_photo = (name.endswith('/theme_chatroom_background_image.png')
+        common_photo = (name.endswith(('/theme_chatroom_background_image.png','/theme_background_image.png','/theme_passcode_background_image.png'))
                         and data[16:24] == struct.pack('>II', SPEC['background']['width'], SPEC['background']['height']))
         common_bubble = (re.fullmatch(r'src/main/theme/drawable-xxhdpi/theme_chatroom_bubble_(me|you)_0[12]_image\.9\.png', name)
                          and data[16:24] == struct.pack('>II', SPEC['bubble']['width'] * 3 + 2, SPEC['bubble']['height'] * 3 + 2))

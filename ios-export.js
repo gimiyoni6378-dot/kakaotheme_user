@@ -96,18 +96,35 @@
     const im = new Image();
     im.src = data;
     await im.decode();
+    return canvasBlob(
+      await THEME_ICONS.canvas(
+        type,
+        THEME_DESIGN.tabColor(v, type, selected),
+        im.naturalWidth,
+        im.naturalHeight,
+      ),
+    );
+  }
+  async function iosImageAsset(data, image) {
+    const template = new Image(),
+      source = new Image();
+    template.src = data;
+    source.src = image.data;
+    await Promise.all([template.decode(), source.decode()]);
     const c = document.createElement("canvas");
-    c.width = im.naturalWidth;
-    c.height = im.naturalHeight;
-    const x = c.getContext("2d");
-    x.textAlign = "center";
-    x.textBaseline = "middle";
-    x.fillStyle = selected ? v.ink : v.accent;
-    x.font = `${Math.round(c.height * (type === "More" ? 0.34 : 0.52))}px Arial`;
-    x.fillText(TAB_GLYPHS[type], c.width / 2, c.height * 0.31);
-    x.fillStyle = v.ink;
-    x.font = `500 ${Math.round(c.height * 0.25)}px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif`;
-    x.fillText(TAB_LABELS[type], c.width / 2, c.height * 0.81, c.width * 0.9);
+    c.width = template.naturalWidth;
+    c.height = template.naturalHeight;
+    const scale = Math.min(
+      c.width / source.naturalWidth,
+      c.height / source.naturalHeight,
+    );
+    c.getContext("2d").drawImage(
+      source,
+      (c.width - source.naturalWidth * scale) / 2,
+      (c.height - source.naturalHeight * scale) / 2,
+      source.naturalWidth * scale,
+      source.naturalHeight * scale,
+    );
     return canvasBlob(c);
   }
   async function themeIcon(data, v) {
@@ -161,12 +178,18 @@
     const x = c.getContext("2d");
     x.clearRect(0, 0, c.width, c.height);
     x.beginPath();
-    x.arc(c.width / 2, c.height / 2, c.width * 0.24, 0, Math.PI * 2);
-    x.fillStyle = filled ? color : "rgba(255,255,255,0.35)";
-    x.fill();
-    x.lineWidth = Math.max(2, c.width * 0.025);
+    x.arc(
+      c.width / 2,
+      c.height / 2,
+      Math.min(c.width, c.height) * 0.3,
+      0,
+      Math.PI * 2,
+    );
+    x.fillStyle = color;
+    x.lineWidth = Math.max(2, Math.min(c.width, c.height) * 0.06);
     x.strokeStyle = color;
-    x.stroke();
+    if (filled) x.fill();
+    else x.stroke();
     return canvasBlob(c);
   }
   function setBlock(css, selector, updates) {
@@ -209,7 +232,11 @@
       ],
       [
         /-kakaotalk-theme-id:\s*'[^']*'/,
-        "-kakaotalk-theme-id: '" + themeId(v.name) + "'",
+        "-kakaotalk-theme-id: '" +
+          (v.projectId
+            ? "com.talktheme.studio." + v.projectId
+            : themeId(v.name)) +
+          "'",
       ],
     ];
     for (const [re, to] of replacements) c = c.replace(re, to);
@@ -267,6 +294,15 @@
         "BackgroundStyle-ChatRoom\n{",
         "BackgroundStyle-ChatRoom\n{\n    -ios-background-image: 'chatroomBgImage.png';",
       );
+    for (const [key, selector, file] of [
+      ["friends", "MainViewStyle-Primary", "mainBgImage.png"],
+      ["lock", "BackgroundStyle-Passcode", "passcodeBgImage.png"],
+    ]) {
+      if (v.images[key])
+        c = setBlock(c, selector, {
+          "-ios-background-image": "'" + file + "'",
+        });
+    }
     return c;
   }
   async function assertCenterColor(entry, color) {
@@ -350,21 +386,36 @@
     for (const e of entries) {
       const n = e.name.slice(7);
       if (n.startsWith("chatroomBubbleSend"))
-        await assertCenterColor(e, v.send);
+        await assertCenterColor(
+          e,
+          THEME_DESIGN.bubble(v, "send", n.includes("02")).fill,
+        );
       else if (n.startsWith("chatroomBubbleReceive"))
-        await assertCenterColor(e, v.receive);
+        await assertCenterColor(
+          e,
+          THEME_DESIGN.bubble(v, "receive", n.includes("02")).fill,
+        );
       else if (
         n === "chatroomBgImage@3x.png" ||
         n === "passcodeBgImage@3x.png"
       ) {
-        if (!(n === "chatroomBgImage@3x.png" && v.images?.chat?.data))
-          await assertCenterColor(e, v.bg);
+        const key = n.startsWith("chatroom") ? "chat" : "lock";
+        if (!v.images[key])
+          await assertCenterColor(
+            e,
+            key === "chat" ? v.bg : THEME_DESIGN.colors(v).lockBg,
+          );
       } else if (
-        n === "mainBgImage@3x.png" ||
+        (n === "mainBgImage@3x.png" && !v.images.friends) ||
         n === "maintabBgImage@2x.png" ||
         n === "maintabBgImage@3x.png"
       )
-        await assertCenterColor(e, v.main);
+        await assertCenterColor(
+          e,
+          n.startsWith("mainBg")
+            ? THEME_DESIGN.colors(v).friendBg
+            : THEME_DESIGN.colors(v).tabBg,
+        );
     }
     return {
       fileCount: entries.length,
@@ -385,39 +436,55 @@
     const assets = window.THEME_FILES;
     for (const [name, data] of Object.entries(assets)) {
       let image;
-      if (name === "chatroomBgImage@3x.png" && v.images?.chat?.data)
-        image = await commonBackground(v.images.chat.data);
-      else if (
-        name === "chatroomBgImage@3x.png" ||
-        name === "mainBgImage@3x.png" ||
-        name === "maintabBgImage@2x.png" ||
-        name === "maintabBgImage@3x.png" ||
-        name === "passcodeBgImage@3x.png"
-      )
-        image = await solidPng(
-          data,
-          name.startsWith("chatroom") || name.startsWith("passcode")
-            ? v.bg
-            : v.main,
-        );
-      else if (name === "commonIcoTheme.png") image = await themeIcon(data, v);
+      const colors = THEME_DESIGN.colors(v),
+        backgrounds = {
+          "chatroomBgImage@3x.png": ["chat", v.bg],
+          "mainBgImage@3x.png": ["friends", colors.friendBg],
+          "maintabBgImage@2x.png": [null, colors.tabBg],
+          "maintabBgImage@3x.png": [null, colors.tabBg],
+          "passcodeBgImage@3x.png": ["lock", colors.lockBg],
+        };
+      if (backgrounds[name]) {
+        const [key, color] = backgrounds[name],
+          photo = v.images[key];
+        image = photo
+          ? await commonBackground(photo.data, photo.crop)
+          : await solidPng(data, color);
+      } else if (name === "commonIcoTheme.png")
+        image = await themeIcon(data, v);
       else if (name.startsWith("findBtnAddFriend@"))
         image = await glyphAsset(data, "+", v.accent);
       else if (name === "profileImg01@3x.png")
         image = await neutralProfile(data, v);
       else if (/^maintabIco/.test(name)) {
         const type =
-            Object.keys(TAB_GLYPHS).find((k) => name.includes(k)) || "More",
+            Object.keys(TAB_LABELS).find((k) => name.includes(k)) || "More",
           selected = name.includes("Selected");
         image = await iosTabAsset(data, type, selected, v);
       } else if (/^chatroomBubble(Send|Receive)/.test(name)) {
-        const color = name.includes("Send") ? v.send : v.receive;
-        image = await cleanBubble(data, color, v.accent, v.bubbleStyle);
+        const role = name.includes("Send") ? "send" : "receive",
+          bubble = THEME_DESIGN.bubble(v, role, name.includes("02"));
+        image = await cleanBubble(
+          data,
+          bubble.fill,
+          bubble.border,
+          bubble.style,
+        );
       } else if (/^passcodeImgCode/.test(name)) {
-        const filled = name.includes("Selected");
-        image = await passcodeDot(data, v.accent, filled);
+        const filled = name.includes("Selected"),
+          index = Number(name.match(/Code(\d+)/)[1]) - 1;
+        const custom = v.images["code" + index + (filled ? "Filled" : "")];
+        image = custom
+          ? await iosImageAsset(data, custom)
+          : await passcodeDot(
+              data,
+              v.lock[filled ? "filled" : "empty"][index] || v.accent,
+              filled,
+            );
       } else if (name === "passcodeKeypadPressed@3x.png")
-        image = await solidPng(data, v.accent);
+        image = v.images.lockPress
+          ? await iosImageAsset(data, v.images.lockPress)
+          : await solidPng(data, colors.lockPress);
       else
         image = await fetch(data)
           .then((r) => r.arrayBuffer())
@@ -442,6 +509,12 @@
       "bubble.square",
       "bubble.rounded",
       "chat.image",
+      "colors.detail",
+      "tabs.colors",
+      "bubbles.states",
+      "friends.image",
+      "lock.editor",
+      "images.crop",
     ],
     build: buildKtheme,
   };
