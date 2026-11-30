@@ -21,7 +21,6 @@
   function render(
     v,
     {
-      platform = "ios",
       active = "all",
       screen = "chat",
       selectedTab = "Friends",
@@ -51,7 +50,7 @@
     ).join(
       "",
     )}</div></div><div class="keypad" style="background:${c.keypadBg};color:${c.keypadInk}">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "취소", "0", "⌫"].map((n) => `<button type="button" data-keypad="${n}" style="color:${c.keypadInk};${pressed === n ? "background:" + c.lockPress : ""}">${n}</button>`).join("")}</div></div>`;
-    if (platform === "ios" && v.images.lockPress && pressed) {
+    if (v.images.lockPress && pressed) {
       const key = lock.querySelector('[data-keypad="' + pressed + '"]');
       if (key) {
         key.style.backgroundImage = 'url("' + v.images.lockPress.data + '")';
@@ -106,9 +105,7 @@
         ),
       );
     document.querySelector("#lock-support").textContent =
-      platform === "android"
-        ? "Android 샘플의 잠금 리소스를 포함합니다. 실제 적용 범위는 카카오톡 버전·기기에서 확인해주세요."
-        : "iOS 공식 샘플의 잠금화면 설정으로 생성합니다. 카카오톡 앱 잠금 화면이며 휴대폰 잠금화면은 바뀌지 않습니다.";
+      "카카오톡 앱의 암호 화면입니다. Android는 기기·앱 버전에 따라 적용 범위가 다를 수 있습니다.";
     const tasks = [
       ["chat", chat.firstElementChild],
       ["friends", friends.firstElementChild],

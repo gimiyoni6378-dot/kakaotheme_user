@@ -4,7 +4,6 @@ let s = null,
   activeTab = "all",
   previewScreen = "chat",
   selectedTab = "Friends",
-  previewPlatform = "ios",
   digits = 2,
   pressed = null;
 let saveTimer,
@@ -81,7 +80,6 @@ function preview() {
   if (!s) return;
   androidInvalidateDownload();
   window.PREVIEW_READY = THEME_PREVIEW.render(current(), {
-    platform: previewPlatform,
     active: activeTab,
     screen: previewScreen,
     selectedTab,
@@ -99,14 +97,6 @@ function render() {
       button.setAttribute(
         "aria-selected",
         String(button.dataset.editorTab === activeTab),
-      ),
-    );
-  document
-    .querySelectorAll("[data-preview-platform]")
-    .forEach((button) =>
-      button.setAttribute(
-        "aria-pressed",
-        String(button.dataset.previewPlatform === previewPlatform),
       ),
     );
   $("#undo").disabled = !undoStack.length;
@@ -242,11 +232,6 @@ document.addEventListener("click", async (event) => {
   if (button.dataset.screenSelect) {
     previewScreen = button.dataset.screenSelect;
     preview();
-    return;
-  }
-  if (button.dataset.previewPlatform) {
-    previewPlatform = button.dataset.previewPlatform;
-    render();
     return;
   }
   if (button.dataset.bubbleStyle) {
@@ -441,21 +426,6 @@ $("#export").onclick = async () => {
 };
 $("#exportAndroid").onclick = exportAndroidApk;
 $("#installGuide").onclick = () => $("#install-modal").showModal();
-document.querySelectorAll("[data-guide-tab]").forEach(
-  (button) =>
-    (button.onclick = () => {
-      document
-        .querySelectorAll("[data-guide-tab]")
-        .forEach((b) => b.setAttribute("aria-selected", String(b === button)));
-      document
-        .querySelectorAll("[data-guide-panel]")
-        .forEach(
-          (panel) =>
-            (panel.hidden =
-              panel.dataset.guidePanel !== button.dataset.guideTab),
-        );
-    }),
-);
 window.addEventListener("pagehide", () => {
   if (s) saveNow().catch(() => {});
 });

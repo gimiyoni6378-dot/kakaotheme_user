@@ -7,7 +7,7 @@
     More: "더보기",
   };
   function color(title, path, value, { reset = true } = {}) {
-    return `<div class="setting-row"><label>${title}<input type="color" aria-label="${title}" data-edit="${path}" value="${value}"></label><code>${value}</code>${reset ? `<button type="button" class="quiet" data-clear="${path}" aria-label="${title} 전체 색상과 연결">연결</button>` : ""}</div>`;
+    return `<div class="setting-row"><label>${title}<input type="color" aria-label="${title}" data-edit="${path}" value="${value}"></label><code>${value}</code>${reset ? `<button type="button" class="quiet" data-clear="${path}" aria-label="${title} 초기화" title="이 항목만 초기화하고 상위 설정의 색상을 사용합니다.">초기화</button>` : ""}</div>`;
   }
   function photo(v, key, title, { crop = true } = {}) {
     const image = v.images[key],
@@ -19,7 +19,7 @@
     let html = "";
     if (tab === "all") {
       html =
-        '<p class="panel-note">전체 색상을 먼저 고르세요. 화면별 색상은 연결을 풀어 따로 바꿀 수 있습니다.</p>';
+        '<p class="panel-note">전체 색상을 먼저 고르세요. 화면별로 색상을 따로 지정할 수 있습니다.</p>';
       html += THEME_DESIGN.spec.colors
         .map(({ key, label }) => color(label, key, v[key], { reset: false }))
         .join("");
