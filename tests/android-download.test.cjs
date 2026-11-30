@@ -36,7 +36,7 @@ test("transient failure resumes one build, auto-downloads locally and reuses the
     safeName: (n) => n,
     current: () => structuredClone(theme),
     ANDROID_APK_SERVICE: "https://service.unit.test",
-    THEME_DESIGN: { spec: { version: 6 } },
+    THEME_DESIGN: { spec: { version: 7 } },
     ANDROID_THEME_EXPORTER: {
       build: async () => {
         exports++;
@@ -62,7 +62,7 @@ test("transient failure resumes one build, auto-downloads locally and reuses the
             token: "test-capability",
             expiresAt: Date.now() + 600000,
             bubbleRendererVersion: 2,
-            designSpecVersion: 6,
+            designSpecVersion: 7,
           }),
         );
       }

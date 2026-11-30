@@ -1,7 +1,7 @@
 // Android APK session and download flow. Resource generation is in android-project.js.
 let androidReadyDownload = null,
   androidPendingBuild = null;
-const APK_CACHE = "talktheme-apk-v6-lock1";
+const APK_CACHE = "talktheme-apk-v7";
 function androidInvalidateDownload() {
   const design = JSON.stringify(current());
   if (androidReadyDownload && androidReadyDownload.design !== design) {

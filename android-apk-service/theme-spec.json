@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "defaults": {
     "name": "컬러 초안",
     "bg": "#F2EFF8",
@@ -63,6 +63,16 @@
       "seed": {
         "label": "씨앗",
         "description": "한쪽 위가 각진 씨앗 모양",
+        "radius": 14
+      },
+      "folded": {
+        "label": "접힌 종이형",
+        "description": "한쪽 위 모서리를 접은 메모지 모양",
+        "radius": 5
+      },
+      "diagonal": {
+        "label": "대각 둥근형",
+        "description": "대각선 두 모서리만 둥근 모양",
         "radius": 14
       }
     },
@@ -253,7 +263,9 @@
     "images.crop",
     "bubble.roundtail",
     "bubble.seed",
-    "tabs.emoji"
+    "tabs.emoji",
+    "bubble.folded",
+    "bubble.diagonal"
   ],
   "detailColors": [
     {

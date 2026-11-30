@@ -163,7 +163,7 @@ require("node:test")(
     assert.equal(w.current().bubbleStyle, "rounded");
     assert.equal(
       w.document.querySelectorAll("button[data-bubble-style]").length,
-      4,
+      6,
     );
     assert.equal(w.document.querySelector("#export").disabled, false);
     assert.equal(w.document.querySelector("#exportAndroid").disabled, false);
@@ -498,9 +498,9 @@ require("node:test")(
       ),
       bubbles: {
         linked: false,
-        send: { fill: "#114477", border: "#CC4411", style: "roundtail" },
+        send: { fill: "#114477", border: "#CC4411", style: "folded" },
         sendGroup: { fill: "#225588", border: "#DD5522", style: "seed" },
-        receive: { fill: "#336699", border: "#EE6633", style: "seed" },
+        receive: { fill: "#336699", border: "#EE6633", style: "diagonal" },
         receiveGroup: {
           fill: "#4477AA",
           border: "#FF7744",
@@ -729,7 +729,7 @@ require("node:test")(
       "s=structuredClone(unitDesign);activeTab='all';render()",
       context,
     );
-    for (const style of ["roundtail", "seed"]) {
+    for (const style of ["folded", "diagonal"]) {
       w.document.querySelector(`[data-bubble-style="${style}"]`).click();
       const selected = w.current();
       for (const role of ["send", "receive"])
@@ -891,14 +891,14 @@ require("node:test")(
       if (url.pathname === "/api/session") {
         assert.equal(options.method, "POST");
         assert.equal(options.headers["Content-Type"], "application/json");
-        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 6 });
+        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 7 });
         return new Response(
           JSON.stringify({
             builderUrl: "https://build.unit.test",
             token: "test-capability",
             expiresAt: Date.now() + 60_000,
             bubbleRendererVersion: 2,
-            designSpecVersion: 6,
+            designSpecVersion: 7,
           }),
         );
       }

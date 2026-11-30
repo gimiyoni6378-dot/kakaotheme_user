@@ -66,7 +66,7 @@ class BubbleResourcesTests(unittest.TestCase):
                 for key, binding in SPEC['android']['colors'].items():
                     self.assertEqual(actual[key], colors[binding.removeprefix('$')])
                 self.assertIn(b'versionCode = 1795750000', files['build.gradle.kts'])
-                self.assertIn(b'versionName = "6.0.1795750000"', files['build.gradle.kts'])
+                self.assertIn(b'versionName = "7.0.1795750000"', files['build.gradle.kts'])
                 for role in ('me', 'you'):
                     for sequence in ('01', '02'):
                         image=f'src/main/theme/drawable-xxhdpi/theme_chatroom_bubble_{role}_{sequence}_image.9.png'
