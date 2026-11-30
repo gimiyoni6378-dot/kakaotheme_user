@@ -28,12 +28,17 @@ async function model() {
 
 test("common templates, six colors and role padding come from one specification", async () => {
   const m = await model();
-  assert.deepEqual(Object.keys(m.spec.bubble.styles), ["square", "rounded"]);
+  assert.deepEqual(Object.keys(m.spec.bubble.styles), [
+    "square",
+    "rounded",
+    "roundtail",
+    "seed",
+  ]);
   assert.equal(m.spec.colors.length, 6);
-  assert.equal(m.padding("send"), "14px 17px 10px 11px");
+  assert.equal(m.padding("send"), "14px 23px 10px 11px");
   assert.equal(
     m.padding("receive", "px", ["top", "left", "bottom", "right"]),
-    "14px 17px 10px 11px",
+    "14px 23px 10px 11px",
   );
   const input = {
     ...spec.defaults,
@@ -147,6 +152,6 @@ test("iOS and Android adapters declare support independently before common featu
   );
   assert.equal(
     m.padding("send", "px", undefined, spec.bubble.strokeWidth),
-    "13px 16px 9px 10px",
+    "13px 22px 9px 10px",
   );
 });

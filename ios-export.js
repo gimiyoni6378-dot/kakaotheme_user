@@ -55,30 +55,27 @@
     x.fill();
     return canvasBlob(c);
   }
-  function iosBubbleCanvas(scale, fill, border, style) {
+  function iosBubbleCanvas(scale, fill, border, style, role) {
     const spec = THEME_DESIGN.spec.bubble,
+      geometry = THEME_DESIGN.bubbleGeometry(style, role),
       c = document.createElement("canvas");
-    c.width = Math.round(spec.width * scale);
-    c.height = Math.round(spec.height * scale);
-    const x = c.getContext("2d"),
-      stroke = spec.strokeWidth * scale,
-      pad = stroke / 2;
+    c.width = Math.round(geometry.width * scale);
+    c.height = Math.round(geometry.height * scale);
+    const x = c.getContext("2d");
+    x.scale(scale, scale);
     x.beginPath();
-    x.roundRect(
-      pad,
-      pad,
-      c.width - stroke,
-      c.height - stroke,
-      Math.max(0, spec.styles[style].radius * scale - stroke / 2),
-    );
+    for (const [op, ...args] of geometry.commands)
+      x[
+        { M: "moveTo", L: "lineTo", Q: "quadraticCurveTo", Z: "closePath" }[op]
+      ](...args);
     x.fillStyle = fill;
     x.fill();
-    x.lineWidth = stroke;
+    x.lineWidth = spec.strokeWidth;
     x.strokeStyle = border;
     x.stroke();
     return c;
   }
-  async function cleanBubble(data, fill, border, style) {
+  async function cleanBubble(data, fill, border, style, role) {
     const im = new Image();
     im.src = data;
     await im.decode();
@@ -88,6 +85,7 @@
         fill,
         border,
         style,
+        role,
       ),
     );
   }
@@ -279,7 +277,10 @@
       (_, ref) =>
         ref +
         " " +
-        spec.bubble.stretch.x +
+        THEME_DESIGN.bubbleGeometry(
+          "rounded",
+          ref.includes("Receive") ? "receive" : "send",
+        ).stretch.x +
         "px " +
         spec.bubble.stretch.y +
         "px;",
@@ -469,6 +470,7 @@
           bubble.fill,
           bubble.border,
           bubble.style,
+          role,
         );
       } else if (/^passcodeImgCode/.test(name)) {
         const filled = name.includes("Selected"),
@@ -508,6 +510,8 @@
       "color.ink",
       "bubble.square",
       "bubble.rounded",
+      "bubble.roundtail",
+      "bubble.seed",
       "chat.image",
       "colors.detail",
       "tabs.colors",

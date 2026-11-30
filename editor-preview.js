@@ -15,8 +15,18 @@
     );
   function bubble(v, role, group, text) {
     const b = THEME_DESIGN.bubble(v, role, group),
-      color = THEME_DESIGN.colors(v)[role + "Ink"];
-    return `<div class="bubble ${role === "send" ? "outgoing" : "incoming"}" style="background:${b.fill};border-color:${b.border};border-radius:${THEME_DESIGN.spec.bubble.styles[b.style].radius}px;color:${color}">${text}</div>`;
+      color = THEME_DESIGN.colors(v)[role + "Ink"],
+      g = THEME_DESIGN.bubbleGeometry(b.style, role),
+      slices = [
+        g.stretch.y,
+        g.width - g.stretch.x - 1,
+        g.height - g.stretch.y - 1,
+        g.stretch.x,
+      ],
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${g.width}" height="${g.height}" viewBox="0 0 ${g.width} ${g.height}"><path d="${g.path}" fill="${b.fill}" stroke="${b.border}" stroke-width="${THEME_DESIGN.spec.bubble.strokeWidth}"/></svg>`,
+      source =
+        "data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g, "%27");
+    return `<div class="bubble ${role === "send" ? "outgoing" : "incoming"}" data-bubble-shape="${b.style}" style="--bubble-image:url('${source}');--bubble-slice:${slices.join(" ")};--bubble-edges:${slices.map((n) => n + "px").join(" ")};padding:${THEME_DESIGN.padding(role)};color:${color}"><span>${text}</span></div>`;
   }
   function render(
     v,
@@ -35,7 +45,7 @@
     const chat = document.querySelector("#chat-preview"),
       friends = document.querySelector("#friends-preview"),
       lock = document.querySelector("#lock-preview");
-    chat.innerHTML = `<div class="chat-screen"><div class="chat-nav" style="color:${c.nameInk}"><span>‹</span><b>오후의 작은 대화</b><span>⌕ ☰</span></div><div class="day-pill">오늘 · 오후 2:41</div><div class="messages"><small>민지</small>${bubble(v, "receive", false, "오늘 날씨 너무 좋다 ☁️<br>산책 갈래?")}<time>오후 2:41</time>${bubble(v, "receive", true, "짧은 연속 메시지")}${bubble(v, "send", false, "좋아! 좋아하는 카페도<br>들러가자 🌿")}${bubble(v, "send", true, "한 글자<br>여러 줄도 확인해요")}<time>오후 2:42 <span style="color:${c.unread}">1</span></time></div><div class="inputbar" style="background:${c.inputBg};color:${c.inputIcon}"><span>＋</span><div style="color:${c.inputInk}">메시지를 입력하세요</div><span>☺</span></div></div>`;
+    chat.innerHTML = `<div class="chat-screen"><div class="chat-nav" style="color:${c.nameInk}"><span>‹</span><b>오후의 작은 대화</b><span>⌕ ☰</span></div><div class="day-pill">오늘 · 오후 2:41</div><div class="messages"><div class="chat-avatar profile-placeholder" aria-label="민지 프로필"></div><small>민지</small>${bubble(v, "receive", false, "오늘 날씨 너무 좋다 ☁️<br>산책 갈래?")}<time>오후 2:41</time>${bubble(v, "receive", true, "짧은 연속 메시지")}${bubble(v, "send", false, "좋아! 좋아하는 카페도<br>들러가자 🌿")}${bubble(v, "send", true, "한 글자<br>여러 줄도 확인해요")}<time>오후 2:42 <span style="color:${c.unread}">1</span></time></div><div class="inputbar" style="background:${c.inputBg};color:${c.inputIcon}"><span>＋</span><div style="color:${c.inputInk}">메시지를 입력하세요</div><span>☺</span></div></div>`;
     friends.innerHTML = `<div class="friends-screen"><div class="friends-nav"><b>친구</b><span>⌕ ＋ ☰</span></div><div class="friend-search">친구 이름 검색</div><div class="friend-caption">내 프로필</div>${["나", "민지", "서연", "지우"].map((name) => `<div class="friend-item"><div class="friend-avatar profile-placeholder"></div><div><b style="color:${c.nameInk}">${name}</b><small style="color:${c.statusInk}">오늘도 좋은 하루</small></div></div>`).join("")}<nav class="fake-tab" style="background:${c.tabBg}">${["Friends", "Chats", "Now", "Shopping", "More"].map((type, i) => `<button type="button" data-preview-tab="${type}" aria-label="${TAB_LABELS[type]} 탭 선택 미리보기" style="background:${THEME_DESIGN.tabColor(v, type, type === selectedTab)};mask-image:url('${THEME_ICONS.source(type)}');-webkit-mask-image:url('${THEME_ICONS.source(type)}')"></button>`).join("")}</nav></div>`;
     lock.innerHTML = `<div class="lock-screen"><div class="lock-top"><b style="color:${c.lockTitle}">암호 입력</b><p style="color:${c.lockTitle}">카카오톡 암호를 입력해 주세요.</p><div class="passcode-dots">${Array.from(
       { length: 4 },

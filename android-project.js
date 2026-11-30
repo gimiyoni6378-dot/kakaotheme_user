@@ -111,25 +111,22 @@
     });
   }
 
-  function androidBubbleCanvas(scale, fill, border, style) {
+  function androidBubbleCanvas(scale, fill, border, style, role) {
     const spec = THEME_DESIGN.spec.bubble,
+      geometry = THEME_DESIGN.bubbleGeometry(style, role),
       c = document.createElement("canvas");
-    c.width = Math.round(spec.width * scale);
-    c.height = Math.round(spec.height * scale);
-    const x = c.getContext("2d"),
-      stroke = spec.strokeWidth * scale,
-      pad = stroke / 2;
+    c.width = Math.round(geometry.width * scale);
+    c.height = Math.round(geometry.height * scale);
+    const x = c.getContext("2d");
+    x.scale(scale, scale);
     x.beginPath();
-    x.roundRect(
-      pad,
-      pad,
-      c.width - stroke,
-      c.height - stroke,
-      Math.max(0, spec.styles[style].radius * scale - stroke / 2),
-    );
+    for (const [op, ...args] of geometry.commands)
+      x[
+        { M: "moveTo", L: "lineTo", Q: "quadraticCurveTo", Z: "closePath" }[op]
+      ](...args);
     x.fillStyle = fill;
     x.fill();
-    x.lineWidth = stroke;
+    x.lineWidth = spec.strokeWidth;
     x.strokeStyle = border;
     x.stroke();
     return c;
@@ -144,6 +141,7 @@
         settings.fill,
         settings.border,
         settings.style,
+        role,
       ),
       c = document.createElement("canvas");
     c.width = body.width + 2;
@@ -151,7 +149,8 @@
     const x = c.getContext("2d");
     x.drawImage(body, 1, 1);
     x.fillStyle = "#000000";
-    x.fillRect(1 + spec.stretch.x * scale, 0, scale, 1);
+    const geometry = THEME_DESIGN.bubbleGeometry(settings.style, role);
+    x.fillRect(1 + geometry.stretch.x * scale, 0, scale, 1);
     x.fillRect(0, 1 + spec.stretch.y * scale, 1, scale);
     const pad = spec.padding[role];
     x.fillRect(
@@ -447,6 +446,8 @@
       "color.ink",
       "bubble.square",
       "bubble.rounded",
+      "bubble.roundtail",
+      "bubble.seed",
       "chat.image",
       "colors.detail",
       "tabs.colors",

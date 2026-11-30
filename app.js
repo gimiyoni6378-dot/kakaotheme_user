@@ -235,7 +235,12 @@ document.addEventListener("click", async (event) => {
     return;
   }
   if (button.dataset.bubbleStyle) {
-    commit((v) => (v.bubbleStyle = button.dataset.bubbleStyle));
+    commit((v) => {
+      v.bubbleStyle = button.dataset.bubbleStyle;
+      // A common template replaces every shape, while retaining per-state colors.
+      for (const key of ["send", "sendGroup", "receive", "receiveGroup"])
+        if (v.bubbles?.[key]) delete v.bubbles[key].style;
+    });
     return;
   }
   if (button.hasAttribute("data-clear")) {

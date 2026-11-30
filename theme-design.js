@@ -2,14 +2,14 @@
 (() => {
   let spec;
   let lastBuildVersion = 100;
-  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-editor2")
+  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-bubbles3")
     .then((response) => {
       if (!response.ok) throw Error("공통 테마 설정을 불러오지 못했습니다.");
       return response.json();
     })
     .then((value) => {
       if (
-        value.version !== 2 ||
+        value.version !== 3 ||
         !value.bubble?.styles?.square ||
         !value.bubble?.styles?.rounded ||
         value.colors?.length !== 6
@@ -171,6 +171,67 @@
       )
       .join(" ");
   }
+  // Geometry only. Each platform writes its own image format and stretch metadata.
+  // A transparent gutter keeps the painted edge away from the profile/cell edge.
+  function bubbleGeometry(style, role) {
+    const b = spec.bubble,
+      gap = b.gutter,
+      offset = role === "receive" ? gap : 0,
+      mirror = role === "receive",
+      radius = b.styles[style].radius,
+      w = b.width - gap,
+      h = b.height,
+      p = b.strokeWidth / 2,
+      r = radius - p;
+    let commands;
+    if (style === "roundtail") {
+      commands = [
+        ["M", 16, 3.5],
+        ["L", 24, 3.5],
+        ["Q", 29, 3.5, 32, 6.5],
+        ["L", 35, 3.5],
+        ["Q", 39.5, 0.5, 39, 4.5],
+        ["Q", 39, 6, 36.5, 8.5],
+        ["Q", 39.5, 12, 39.5, 17.5],
+        ["L", 39.5, 20.5],
+        ["Q", 39.5, 34.5, 25.5, 34.5],
+        ["L", 14.5, 34.5],
+        ["Q", 0.5, 34.5, 0.5, 20.5],
+        ["L", 0.5, 17.5],
+        ["Q", 0.5, 3.5, 16, 3.5],
+        ["Z"],
+      ];
+    } else {
+      const sharp = style === "seed";
+      commands = [
+        ["M", p + r, p],
+        ["L", sharp ? w - p : w - p - r, p],
+      ];
+      if (!sharp) commands.push(["Q", w - p, p, w - p, p + r]);
+      commands.push(
+        ["L", w - p, h - p - r],
+        ["Q", w - p, h - p, w - p - r, h - p],
+        ["L", p + r, h - p],
+        ["Q", p, h - p, p, h - p - r],
+        ["L", p, p + r],
+        ["Q", p, p, p + r, p],
+        ["Z"],
+      );
+    }
+    commands = commands.map(([op, ...values]) => [
+      op,
+      ...values.map((n, i) =>
+        i % 2 === 0 ? offset + (mirror ? w - n : n) : n,
+      ),
+    ]);
+    return {
+      width: b.width,
+      height: h,
+      commands,
+      path: commands.map((c) => c.join(" ")).join(" "),
+      stretch: { x: offset + b.stretch.x, y: b.stretch.y },
+    };
+  }
   function assertSupport(platform, adapter) {
     const missing = spec.commonFeatures.filter(
       (feature) => !adapter.features.includes(feature),
@@ -193,6 +254,7 @@
     snapshot,
     resolve,
     padding,
+    bubbleGeometry,
     assertSupport,
     colors,
     bubble,
