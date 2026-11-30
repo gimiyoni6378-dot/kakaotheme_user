@@ -851,14 +851,14 @@ require("node:test")(
       if (url.pathname === "/api/session") {
         assert.equal(options.method, "POST");
         assert.equal(options.headers["Content-Type"], "application/json");
-        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 4 });
+        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 5 });
         return new Response(
           JSON.stringify({
             builderUrl: "https://build.unit.test",
             token: "test-capability",
             expiresAt: Date.now() + 60_000,
             bubbleRendererVersion: 2,
-            designSpecVersion: 4,
+            designSpecVersion: 5,
           }),
         );
       }
@@ -868,6 +868,8 @@ require("node:test")(
         assert.equal(await options.body.text(), "test-android");
         return new Response(JSON.stringify({ jobId: "unit" }));
       }
+      if (url.pathname === "/download/unit")
+        return new Response(new Uint8Array([80, 75, 3, 4]));
       assert.equal(url.pathname, "/status/unit");
       return new Response(JSON.stringify({ done: true }));
     };
@@ -876,11 +878,12 @@ require("node:test")(
     };
     const androidButton = w.document.querySelector("#exportAndroid");
     await androidButton.onclick();
-    assert.match(androidButton.textContent, /저장 준비 완료/);
+    assert.match(androidButton.textContent, /APK 다시 저장/);
     assert.equal(androidButton.disabled, false);
     await androidButton.onclick();
     assert.equal(downloads[1].name, "test-android.apk");
-    assert.equal(new URL(downloads[1].href).pathname, "/download/unit");
+    assert.equal(new URL(downloads[1].href).protocol, "blob:");
+    assert.equal(downloads[2].name, "test-android.apk");
     dom.window.close();
   },
 );

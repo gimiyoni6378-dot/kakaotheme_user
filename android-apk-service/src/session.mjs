@@ -73,12 +73,12 @@ export default async function handler(req, res) {
       if (now - time > MINUTE * 5) REQUESTS.delete(key);
 
     const token = randomBytes(32).toString("base64url");
-    const expiresAt = Date.now() + 25 * 60 * 1000;
+    const expiresAt = Date.now() + 15 * 60 * 1000;
     sandbox = await Sandbox.create({
       image: "vercel/sandbox/universal",
       persistent: false,
       ports: [8765],
-      timeout: 25 * 60 * 1000,
+      timeout: 15 * 60 * 1000,
       resources: { vcpus: 2 },
       networkPolicy: {
         allow: [

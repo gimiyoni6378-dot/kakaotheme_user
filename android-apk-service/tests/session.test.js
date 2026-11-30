@@ -61,7 +61,7 @@ test("origin, preflight, method, missing configuration and sandbox lifecycle", a
     let stopped = false;
     Sandbox.create = async (options) => {
       assert.equal(options.persistent, false);
-      assert.equal(options.timeout, 25 * 60_000);
+      assert.equal(options.timeout, 15 * 60_000);
       assert.equal(options.image, "vercel/sandbox/universal");
       return {
         writeFiles: async (files) => {
@@ -82,14 +82,14 @@ test("origin, preflight, method, missing configuration and sandbox lifecycle", a
       {
         method: "POST",
         headers: { origin, "x-forwarded-for": "192.0.2.1" },
-        body: { designSpecVersion: 4 },
+        body: { designSpecVersion: 5 },
       },
       res,
     );
     assert.equal(res.statusCode, 200);
     assert.ok(res.payload.token.length > 30);
     assert.equal(res.payload.bubbleRendererVersion, 2);
-    assert.equal(res.payload.designSpecVersion, 4);
+    assert.equal(res.payload.designSpecVersion, 5);
     assert.ok(res.payload.expiresAt > Date.now());
     assert.equal(stopped, false, "keep the download server alive");
     res = response();
@@ -97,7 +97,7 @@ test("origin, preflight, method, missing configuration and sandbox lifecycle", a
       {
         method: "POST",
         headers: { origin, "x-forwarded-for": "192.0.2.1" },
-        body: { designSpecVersion: 4 },
+        body: { designSpecVersion: 5 },
       },
       res,
     );
@@ -115,7 +115,7 @@ test("origin, preflight, method, missing configuration and sandbox lifecycle", a
       {
         method: "POST",
         headers: { origin, "x-forwarded-for": "192.0.2.2" },
-        body: { designSpecVersion: 4 },
+        body: { designSpecVersion: 5 },
       },
       res,
     );

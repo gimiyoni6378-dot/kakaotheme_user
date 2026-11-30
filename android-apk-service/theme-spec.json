@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "defaults": {
     "name": "컬러 초안",
     "bg": "#F2EFF8",
@@ -216,9 +216,9 @@
       "theme_chatroom_input_bar_color": "$inputInk",
       "theme_chatroom_input_bar_background_color": "$inputBg",
       "theme_chatroom_input_bar_menu_icon_color": "$inputIcon",
-      "theme_chatroom_input_bar_menu_button_color": "$accent",
+      "theme_chatroom_input_bar_menu_button_color": "$inputBg",
       "theme_chatroom_input_bar_send_icon_color": "$inputIcon",
-      "theme_chatroom_input_bar_send_button_color": "$accent",
+      "theme_chatroom_input_bar_send_button_color": "$inputBg",
       "theme_button_background_color": "$accent",
       "theme_button_pressed_background_color": "$accent",
       "theme_button_selected_background_color": "$accent",

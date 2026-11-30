@@ -2,14 +2,14 @@
 (() => {
   let spec;
   let lastBuildVersion = 100;
-  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-emoji1")
+  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-apkfix1")
     .then((response) => {
       if (!response.ok) throw Error("공통 테마 설정을 불러오지 못했습니다.");
       return response.json();
     })
     .then((value) => {
       if (
-        value.version !== 4 ||
+        value.version !== 5 ||
         !value.bubble?.styles?.square ||
         !value.bubble?.styles?.rounded ||
         value.colors?.length !== 6
