@@ -54,21 +54,29 @@
       if (tab === "friends") {
         html += photo(v, "friends", "친구 목록 배경");
         html +=
-          '<fieldset><legend>하단 탭 아이콘 · 텍스트 없음</legend><p class="panel-note">카카오 공식 화면의 기본형 아이콘을 사용합니다.</p>';
-        for (const [type, name] of Object.entries(label))
+          '<fieldset><legend>하단 탭 아이콘 · 텍스트 없음</legend><p class="panel-note">기본 아이콘의 색상을 바꾸거나 Flat 이모지를 선택하세요. 이모지는 원본 색상을 유지합니다.</p>';
+        for (const [type, name] of Object.entries(label)) {
+          const emoji = THEME_DESIGN.tabEmoji(v, type);
           html +=
-            `<div class="tab-icon-setting"><span class="tab-icon" style="mask-image:url('${THEME_ICONS.source(type)}');-webkit-mask-image:url('${THEME_ICONS.source(type)}')"></span><b>${name}</b></div>` +
-            ["normal", "selected"]
-              .map((state) =>
-                color(
-                  name + (state === "normal" ? " 기본" : " 선택"),
-                  "tabs." + type + "." + state,
-                  THEME_DESIGN.tabColor(v, type, state === "selected"),
-                ),
-              )
-              .join("");
+            `<section class="tab-asset-setting"><div class="tab-icon-setting">${emoji ? `<img class="tab-emoji-image" src="${THEME_EMOJI.source(emoji)}" alt="${name} 선택 이모지">` : `<span class="tab-icon" style="mask-image:url('${THEME_ICONS.source(type)}');-webkit-mask-image:url('${THEME_ICONS.source(type)}')"></span>`}<b>${name}</b><button type="button" data-choose-emoji="${type}" aria-label="${name} 이모지 선택">이모지</button>${emoji ? `<button type="button" data-default-tab="${type}" aria-label="${name} 기본 아이콘으로 복원">기본 아이콘</button>` : ""}</div>` +
+            (emoji
+              ? '<p class="panel-note">이모지 적용 중 · 색상 변경 불가</p>'
+              : ["normal", "selected"]
+                  .map((state) =>
+                    color(
+                      name + (state === "normal" ? " 기본" : " 선택"),
+                      "tabs." + type + "." + state,
+                      THEME_DESIGN.tabColor(v, type, state === "selected"),
+                    ),
+                  )
+                  .join("")) +
+            "</section>";
+        }
         html +=
-          '<button type="button" data-tabs-apply>친구 아이콘 색상을 모든 탭에 적용</button></fieldset>';
+          (THEME_DESIGN.tabEmoji(v, "Friends")
+            ? ""
+            : '<button type="button" data-tabs-apply>친구 색상을 기본 아이콘들에 적용</button>') +
+          "</fieldset>";
       }
       if (tab === "chat") {
         html +=

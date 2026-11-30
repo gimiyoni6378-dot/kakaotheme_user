@@ -26,8 +26,8 @@
         document.head.append(analyticsScript);
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=20261130-bubbles3" />
-    <link rel="stylesheet" href="preview.css?v=20261130-bubbles3" />
+    <link rel="stylesheet" href="style.css?v=20261130-emoji1" />
+    <link rel="stylesheet" href="preview.css?v=20261130-emoji1" />
   </head>
   <body>
     <main>
@@ -160,6 +160,38 @@
         talktheme studio · 이미지는 기기 안에서 편집합니다. APK 저장 시 생성용
         리소스를 빌드 서버로 전송합니다.
       </footer>
+      <dialog id="emoji-dialog" aria-labelledby="emoji-title">
+        <div class="dialog-head">
+          <h2 id="emoji-title">이모지 선택</h2>
+          <button type="button" data-emoji-close aria-label="이모지 선택 닫기">
+            ×
+          </button>
+        </div>
+        <p>
+          Fluent Emoji Flat 원본 색상으로 적용됩니다. 기본·선택 상태에 같은
+          이모지를 사용합니다.
+        </p>
+        <nav id="emoji-categories" aria-label="이모지 카테고리"></nav>
+        <label class="emoji-search-label"
+          >현재 카테고리 검색<input
+            id="emoji-search"
+            type="search"
+            placeholder="이모지 또는 영문 이름 검색"
+            autocomplete="off"
+        /></label>
+        <p id="emoji-count" role="status"></p>
+        <div id="emoji-grid" aria-label="이모지 목록"></div>
+        <button type="button" id="emoji-more">더 보기</button>
+        <p class="emoji-credit">
+          Microsoft Fluent Emoji · Flat ·
+          <a
+            href="assets/fluent-emoji/LICENSE.txt"
+            target="_blank"
+            rel="noopener"
+            >MIT License</a
+          >
+        </p>
+      </dialog>
       <dialog id="projects-dialog">
         <div class="dialog-head">
           <h2>이어서 편집 <small id="project-count"></small></h2>
@@ -248,16 +280,19 @@
     </main>
     <script src="template-data.js"></script>
     <script src="sample-theme-css.js"></script>
-    <script src="android-config.js?v=20261130-bubbles3"></script>
-    <script src="theme-design.js?v=20261130-bubbles3"></script>
-    <script src="theme-utils.js?v=20261130-bubbles3"></script>
-    <script src="theme-icons.js?v=20261130-bubbles3"></script>
-    <script src="theme-store.js?v=20261130-bubbles3"></script>
-    <script src="ios-export.js?v=20261130-bubbles3"></script>
-    <script src="android-project.js?v=20261130-bubbles3"></script>
-    <script src="android-export.js?v=20261130-bubbles3"></script>
-    <script src="editor-preview.js?v=20261130-bubbles3"></script>
-    <script src="editor-controls.js?v=20261130-bubbles3"></script>
-    <script src="app.js?v=20261130-bubbles3"></script>
+    <script src="android-config.js?v=20261130-emoji1"></script>
+    <script src="fluent-emoji-data.js?v=20261130-emoji1"></script>
+    <script src="theme-emoji.js?v=20261130-emoji1"></script>
+    <script src="theme-design.js?v=20261130-emoji1"></script>
+    <script src="theme-utils.js?v=20261130-emoji1"></script>
+    <script src="theme-icons.js?v=20261130-emoji1"></script>
+    <script src="theme-store.js?v=20261130-emoji1"></script>
+    <script src="ios-export.js?v=20261130-emoji1"></script>
+    <script src="android-project.js?v=20261130-emoji1"></script>
+    <script src="android-export.js?v=20261130-emoji1"></script>
+    <script src="editor-preview.js?v=20261130-emoji1"></script>
+    <script src="editor-controls.js?v=20261130-emoji1"></script>
+    <script src="editor-emoji.js?v=20261130-emoji1"></script>
+    <script src="app.js?v=20261130-emoji1"></script>
   </body>
 </html>

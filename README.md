@@ -44,6 +44,8 @@ GA의 **보고서 → 실시간**에서 최근 방문을, **트래픽 확보**�
 
 ## GitHub Pages 배포
 
+친구탭의 하단 아이콘은 각 항목의 ‘이모지’ 버튼에서 Microsoft Fluent Emoji Flat SVG로 교체할 수 있습니다. Flat 3,145개를 10개 카테고리로 제공하며 카테고리 안에서 이모지·영문 이름을 검색할 수 있습니다. 이모지를 선택하면 색상 설정을 숨기고 원본 색상을 유지합니다. ‘기본 아이콘’으로 복원하면 기존 색상 편집을 다시 사용합니다. 선택한 이모지는 임시저장 카드, 미리보기, iOS 및 Android 리소스에 반영됩니다. 원본·라이선스·갱신 방법은 [출처](assets/fluent-emoji/SOURCE.md)를 참고하세요.
+
 1. GitHub에서 빈 저장소를 만듭니다.
 2. 이 폴더(github-pages)의 **내용물**을 저장소 최상위에 올립니다.
 3. 저장소의 Settings → Pages에서 Deploy from a branch, main, /(root)를 선택합니다.

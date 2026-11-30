@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "defaults": {
     "name": "컬러 초안",
     "bg": "#F2EFF8",
@@ -252,7 +252,8 @@
     "lock.editor",
     "images.crop",
     "bubble.roundtail",
-    "bubble.seed"
+    "bubble.seed",
+    "tabs.emoji"
   ],
   "detailColors": [
     {
