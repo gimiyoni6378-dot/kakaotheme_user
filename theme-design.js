@@ -140,6 +140,9 @@
     );
     for (const { key, fallback } of spec.detailColors)
       result[key] = design.details?.[key] || design[fallback];
+    if (contrast(result.lockTitle, result.lockBg) < 4.5)
+      result.lockTitle =
+        contrast("#FFFFFF", result.lockBg) >= 4.5 ? "#FFFFFF" : "#000000";
     // Native send arrows use a foreground color, separate from the button fill.
     // Keep them visible even when a saved theme assigns both the same color.
     if (contrast(result.sendButtonInk, result.sendButtonBg) < 3) {

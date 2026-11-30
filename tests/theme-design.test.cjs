@@ -26,6 +26,15 @@ async function model() {
   return window.THEME_DESIGN;
 }
 
+test("dark navy lock screen uses readable white title text", async () => {
+  const m = await model(),
+    colors = m.colors(
+      m.normalize({ ...spec.defaults, bg: "#101C30", ink: "#172740" }),
+    );
+  assert.equal(colors.lockTitle, "#FFFFFF");
+  assert(m.contrast(colors.lockTitle, colors.lockBg) >= 4.5);
+});
+
 test("send arrows keep contrast when foreground and background settings are identical", async () => {
   const m = await model();
   for (const bg of ["#000000", "#FFFFFF", "#777777", "#A899C8"]) {
