@@ -19,7 +19,7 @@ const palettes = [
   ["#FFF0E7", "#FFFAF6", "#D89678", "#F8D2BE", "#FFFFFF", "#523B35"],
   ["#EEF1E5", "#FAFBF5", "#8B9D6A", "#D9E4C0", "#FFFFFF", "#35402D"],
   ["#FCEEF0", "#FFFAFB", "#CF7C8C", "#F6CED4", "#FFFFFF", "#4A343A"],
-  ["#F3F4F6", "#FFFFFF", "#6B7280", "#E5E7EB", "#FFFFFF", "#24272D"],
+  ["#EAF0F5", "#FAFCFE", "#385572", "#CBD9E6", "#FFFFFF", "#243447"],
   ["#E8EAED", "#F8F9FA", "#4B5563", "#D1D5DB", "#FFFFFF", "#202124"],
   ["#F3F1ED", "#FFFEFC", "#8A8177", "#E5DFD6", "#FFFFFF", "#38342F"],
 ];
