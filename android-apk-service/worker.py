@@ -31,8 +31,15 @@ def run(args, **kwargs):
 def install_toolchain(job):
     job['stage'] = 'Android 빌드 도구 준비 중'
     home = Path.home() / 'android-toolchain'
-    java_home = Path(os.environ.get('JAVA_HOME', str(home / 'jdk-21')))
-    sdk_root = Path(os.environ.get('ANDROID_HOME', str(home / 'sdk')))
+    # This marker exists only in the operator-prepared, public-toolchain snapshot.
+    # Current worker code and private signing files are injected after restoration.
+    marker = Path(__file__).with_name('toolchain-cache.json')
+    try:
+        cached = json.loads(marker.read_text()) if marker.exists() else {}
+    except (ValueError, OSError):
+        cached = {}
+    java_home = Path(cached.get('JAVA_HOME') or os.environ.get('JAVA_HOME', str(home / 'jdk-21')))
+    sdk_root = Path(cached.get('ANDROID_HOME') or os.environ.get('ANDROID_HOME', str(home / 'sdk')))
     home.mkdir(parents=True, exist_ok=True)
     if not shutil.which('curl') or not shutil.which('unzip'):
         run(['sudo', 'apt-get', 'update', '-qq'])

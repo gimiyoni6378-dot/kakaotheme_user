@@ -74,8 +74,7 @@ export default async function handler(req, res) {
 
     const token = randomBytes(32).toString("base64url");
     const expiresAt = Date.now() + 15 * 60 * 1000;
-    sandbox = await Sandbox.create({
-      image: "vercel/sandbox/universal",
+    const sandboxOptions = {
       persistent: false,
       ports: [8765],
       timeout: 15 * 60 * 1000,
@@ -104,6 +103,28 @@ export default async function handler(req, res) {
           "*.amazonaws.com",
         ],
       },
+    };
+    const snapshotId = process.env.APK_TOOLCHAIN_SNAPSHOT;
+    if (snapshotId) {
+      try {
+        sandbox = await Sandbox.create({
+          ...sandboxOptions,
+          region: "iad1",
+          source: { type: "snapshot", snapshotId },
+        });
+      } catch (error) {
+        // Missing/expired caches fall back once. Quota/auth/network failures do not allocate another VM.
+        if (
+          ![404, 410].includes(
+            error.status ?? error.statusCode ?? error.response?.status,
+          )
+        )
+          throw error;
+      }
+    }
+    sandbox ??= await Sandbox.create({
+      ...sandboxOptions,
+      image: "vercel/sandbox/universal",
     });
     await sandbox.writeFiles([
       { path: "/vercel/sandbox/worker.py", content: worker },
