@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "defaults": {
     "name": "컬러 초안",
     "bg": "#F2EFF8",
@@ -119,10 +119,10 @@
       },
       "InputBarStyle-Chat": {
         "background-color": "$inputBg",
-        "-ios-send-normal-background-color": "$accent",
-        "-ios-send-normal-foreground-color": "$inputIcon",
-        "-ios-send-highlighted-background-color": "$accent",
-        "-ios-send-highlighted-foreground-color": "$main",
+        "-ios-send-normal-background-color": "$sendButtonBg",
+        "-ios-send-normal-foreground-color": "$sendButtonInk",
+        "-ios-send-highlighted-background-color": "$sendButtonBg",
+        "-ios-send-highlighted-foreground-color": "$sendButtonInk",
         "-ios-button-normal-foreground-color": "$inputIcon",
         "-ios-button-highlighted-foreground-color": "$ink",
         "-ios-button-text-color": "$inputInk"
@@ -217,8 +217,8 @@
       "theme_chatroom_input_bar_background_color": "$inputBg",
       "theme_chatroom_input_bar_menu_icon_color": "$inputIcon",
       "theme_chatroom_input_bar_menu_button_color": "$inputBg",
-      "theme_chatroom_input_bar_send_icon_color": "$inputIcon",
-      "theme_chatroom_input_bar_send_button_color": "$inputBg",
+      "theme_chatroom_input_bar_send_icon_color": "$sendButtonInk",
+      "theme_chatroom_input_bar_send_button_color": "$sendButtonBg",
       "theme_button_background_color": "$accent",
       "theme_button_pressed_background_color": "$accent",
       "theme_button_selected_background_color": "$accent",
@@ -345,6 +345,18 @@
       "label": "키패드 누름 효과",
       "group": "lock",
       "fallback": "accent"
+    },
+    {
+      "key": "sendButtonBg",
+      "label": "보내기 버튼 배경",
+      "group": "chat",
+      "fallback": "accent"
+    },
+    {
+      "key": "sendButtonInk",
+      "label": "보내기 화살표",
+      "group": "chat",
+      "fallback": "main"
     }
   ]
 }

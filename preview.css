@@ -143,6 +143,20 @@
   padding: 6px;
   font-size: 7px;
 }
+.inputbar .preview-send {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+}
+.preview-send svg {
+  width: 17px;
+  height: 17px;
+}
 .friend-search {
   font-size: 8px;
   background: #ffffff55;

@@ -2,14 +2,14 @@
 (() => {
   let spec;
   let lastBuildVersion = 100;
-  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-apkfix1")
+  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-arrow1")
     .then((response) => {
       if (!response.ok) throw Error("공통 테마 설정을 불러오지 못했습니다.");
       return response.json();
     })
     .then((value) => {
       if (
-        value.version !== 5 ||
+        value.version !== 6 ||
         !value.bubble?.styles?.square ||
         !value.bubble?.styles?.rounded ||
         value.colors?.length !== 6
@@ -140,7 +140,24 @@
     );
     for (const { key, fallback } of spec.detailColors)
       result[key] = design.details?.[key] || design[fallback];
+    // Native send arrows use a foreground color, separate from the button fill.
+    // Keep them visible even when a saved theme assigns both the same color.
+    if (contrast(result.sendButtonInk, result.sendButtonBg) < 3) {
+      result.sendButtonInk = [design.ink, "#000000", "#FFFFFF"].find(
+        (color) => contrast(color, result.sendButtonBg) >= 3,
+      );
+    }
     return result;
+  }
+  function contrast(a, b) {
+    const luminance = (color) =>
+      [1, 3, 5]
+        .map((n) => parseInt(color.slice(n, n + 2), 16) / 255)
+        .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const x = luminance(a),
+      y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
   }
   function bubble(design, role, group = false) {
     const base = {
@@ -266,6 +283,7 @@
     bubbleGeometry,
     assertSupport,
     colors,
+    contrast,
     bubble,
     tabColor,
     tabEmoji,
