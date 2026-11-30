@@ -173,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             return self.send_json(400, {'error': '잘못된 요청 크기입니다.'})
         if length < 1 or length > MAX_UPLOAD:
-            return self.send_json(413, {'error': 'Android 프로젝트는 10MB 이하여야 합니다.'})
+            return self.send_json(413, {'error': 'Android 프로젝트는 24MB 이하여야 합니다.'})
         if self.headers.get('Content-Type', '').split(';')[0] != 'application/zip':
             return self.send_json(415, {'error': '프로젝트 ZIP이 필요합니다.'})
         with LOCK:

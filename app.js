@@ -1,538 +1,497 @@
-const DEFAULTS = {};
+// Page controller. Platform resource generation stays in its own adapters.
+const $ = (selector) => document.querySelector(selector);
+let s = null,
+  activeTab = "all",
+  previewScreen = "chat",
+  selectedTab = "Friends",
+  previewPlatform = "ios",
+  digits = 2,
+  pressed = null;
+let saveTimer,
+  editingPath = null,
+  saveQueue = Promise.resolve(),
+  saveRevision = 0;
+const undoStack = [],
+  redoStack = [];
 const palettes = [
-  ["라벤더", "#F2EFF8", "#FBFAFE", "#A899C8", "#DDD3EF", "#FFFFFF", "#3F3A4A"],
-  [
-    "소프트 모닝",
-    "#F4F0E8",
-    "#FCFAF6",
-    "#B7C8B3",
-    "#D8E6D3",
-    "#FFFFFF",
-    "#31352F",
-  ],
-  [
-    "블루 아워",
-    "#EAF1F6",
-    "#F8FBFD",
-    "#8EAFC8",
-    "#C8DCEB",
-    "#FFFFFF",
-    "#2F3E4B",
-  ],
-  ["피치 티", "#FFF0E7", "#FFFAF6", "#D89678", "#F8D2BE", "#FFFFFF", "#523B35"],
-  [
-    "말차 크림",
-    "#EEF1E5",
-    "#FAFBF5",
-    "#8B9D6A",
-    "#D9E4C0",
-    "#FFFFFF",
-    "#35402D",
-  ],
-  [
-    "체리 소다",
-    "#FCEEF0",
-    "#FFFAFB",
-    "#CF7C8C",
-    "#F6CED4",
-    "#FFFFFF",
-    "#4A343A",
-  ],
+  ["#F2EFF8", "#FBFAFE", "#A899C8", "#DDD3EF", "#FFFFFF", "#3F3A4A"],
+  ["#F4F0E8", "#FCFAF6", "#B7C8B3", "#D8E6D3", "#FFFFFF", "#31352F"],
+  ["#EAF1F6", "#F8FBFD", "#8EAFC8", "#C8DCEB", "#FFFFFF", "#2F3E4B"],
+  ["#FFF0E7", "#FFFAF6", "#D89678", "#F8D2BE", "#FFFFFF", "#523B35"],
+  ["#EEF1E5", "#FAFBF5", "#8B9D6A", "#D9E4C0", "#FFFFFF", "#35402D"],
+  ["#FCEEF0", "#FFFAFB", "#CF7C8C", "#F6CED4", "#FFFFFF", "#4A343A"],
 ];
-let defs = [];
-const swatches = [
-  "#FFFFFF",
-  "#FFFDF8",
-  "#F8F5EE",
-  "#F4F0E8",
-  "#E9E2D7",
-  "#D5CCBD",
-  "#B7AA98",
-  "#807462",
-  "#FCEEF0",
-  "#F6CED4",
-  "#E7A2AC",
-  "#CF7C8C",
-  "#FFF0E7",
-  "#F8D2BE",
-  "#E7A989",
-  "#D89678",
-  "#F2EFF8",
-  "#DDD3EF",
-  "#A899C8",
-  "#74658F",
-  "#EAF1F6",
-  "#C8DCEB",
-  "#8EAFC8",
-  "#5A7791",
-  "#EEF1E5",
-  "#D9E4C0",
-  "#A8BD83",
-  "#70814F",
-  "#E8F3E8",
-  "#CDE6D0",
-  "#8FBE9A",
-  "#50775B",
-  "#F7E8D5",
-  "#EBC99F",
-  "#BD9666",
-  "#775C3C",
-  "#F4E8EA",
-  "#D9BFC4",
-  "#A77D86",
-  "#694B55",
-];
-let stored = {};
-try {
-  stored = JSON.parse(localStorage.getItem("talktheme") || "{}");
-} catch {}
-let s = { images: { chat: null } };
-let activeKey = null,
-  stagedColor = null,
-  stagedPalette = null;
-const $ = (q) => document.querySelector(q),
-  hex = (v) => (/^#[0-9a-f]{6}$/i.test(v) ? v : "#000000");
-function persist() {
-  localStorage.setItem("talktheme", JSON.stringify(s));
-}
-function toast(msg) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.hidden = false;
-  setTimeout(() => (t.hidden = true), 2800);
+function toast(message) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => (el.hidden = true), 5000);
 }
 function current() {
-  let v = { ...s };
-  if (stagedPalette) {
-    [v.bg, v.main, v.accent, v.send, v.receive, v.ink] = stagedPalette.slice(1);
-  }
-  if (activeKey && stagedColor) v[activeKey] = stagedColor;
-  return v;
+  return THEME_DESIGN.normalize(s);
 }
-function openPicker(key) {
-  activeKey = key;
-  stagedColor = s[key];
-  stagedPalette = null;
-  drawPicker();
-  preview();
+function projectId() {
+  return crypto.randomUUID();
 }
-function drawPicker() {
-  const p = $("#color-picker-panel");
-  if (!activeKey) {
-    p.hidden = true;
-    return;
-  }
-  p.innerHTML =
-    '<div class="picker-head"><b>' +
-    defs.find((x) => x[1] === activeKey)[0] +
-    ' 색상</b><input type="color" id="staged-color" value="' +
-    stagedColor +
-    '"><code>' +
-    stagedColor +
-    '</code></div><div class="swatches">' +
-    swatches
-      .map(
-        (c) =>
-          '<button type="button" data-swatch="' +
-          c +
-          '" title="' +
-          c +
-          '" style="background:' +
-          c +
-          '"></button>',
-      )
-      .join("") +
-    '</div><div class="picker-actions"><button type="button" data-cancel>취소</button><button type="button" class="apply" data-apply>적용</button></div>';
-  p.hidden = false;
+function setPath(object, path, value) {
+  const keys = path.split(".");
+  let target = object;
+  for (const key of keys.slice(0, -1)) target = target[key] ??= {};
+  target[keys.at(-1)] = value;
 }
-function paintImageControls() {
-  const image = s.images?.chat,
-    preview = $("#chat-image-preview"),
-    label = $("#chat-image-name");
-  if (!preview || !label) return;
-  preview.style.backgroundImage = image?.data
-    ? 'url("' + image.data + '")'
-    : "none";
-  preview.classList.toggle("has-image", Boolean(image?.data));
-  label.textContent = image?.name || "이미지를 선택해주세요";
+function remember() {
+  undoStack.push(structuredClone(s));
+  if (undoStack.length > 20) undoStack.shift();
+  redoStack.length = 0;
 }
-function render() {
-  $("#name").value = s.name;
-  $("#colors").innerHTML = defs
-    .map(
-      ([label, key]) =>
-        '<div class="color-row"><span>' +
-        label +
-        '</span><button type="button" class="color-open" data-color="' +
-        key +
-        '"><i style="background:' +
-        s[key] +
-        '"></i><code>' +
-        s[key] +
-        "</code><span>색 선택</span></button></div>",
-    )
-    .join("");
-  $("#bubble-templates").innerHTML = Object.entries(
-    THEME_DESIGN.spec.bubble.styles,
-  )
-    .map(
-      ([id, style]) =>
-        '<button type="button" class="bubble-template ' +
-        (s.bubbleStyle === id ? "selected" : "") +
-        '" data-bubble-style="' +
-        id +
-        '" aria-pressed="' +
-        (s.bubbleStyle === id) +
-        '"><span class="bubble-sample ' +
-        id +
-        '" style="--template-radius:' +
-        style.radius +
-        'px"><span>가나다</span></span><b>' +
-        style.label +
-        "</b><small>" +
-        style.description +
-        "</small></button>",
-    )
-    .join("");
-  $("#presets").innerHTML = palettes
-    .map(
-      (p) =>
-        '<div class="preset-line"><div class="preset ' +
-        (stagedPalette?.[0] === p[0] ? "selected" : "") +
-        '" data-preset-preview="' +
-        p[0] +
-        '"><small>' +
-        p[0] +
-        "</small>" +
-        p
-          .slice(1, 6)
-          .map((c) => '<i style="background:' + c + '"></i>')
-          .join("") +
-        '<button type="button" data-preset-apply="' +
-        p[0] +
-        '">적용</button></div></div>',
-    )
-    .join("");
-  drawPicker();
-  paintImageControls();
-  preview();
-}
-function preview() {
-  androidInvalidateDownload();
-  const v = current(),
-    chat = $("#chat-preview"),
-    friends = $("#friends-preview");
-  chat.innerHTML =
-    '<div class="chat-screen" data-bubble-style="' +
-    v.bubbleStyle +
-    '"><div class="chat-nav"><span>‹</span><b>오후의 작은 대화</b><span>⌕　☰</span></div><div class="day-pill">오늘 · 오후 2:41</div><div class="message-row"><div class="avatar profile-placeholder" aria-hidden="true"></div><div><small>민지</small><div class="bubble incoming"><span>오늘 날씨 너무 좋다 ☁️<br>산책 갈래?</span></div><time>오후 2:41</time></div></div><div class="message-row mine"><div><div class="bubble outgoing"><span>좋아! 좋아하는 카페도<br>들러가자 🌿</span></div><time>오후 2:42</time></div></div><div class="message-row"><div class="avatar profile-placeholder" aria-hidden="true"></div><div><small>민지</small><div class="bubble incoming"><span>완전 좋아 🤍<br>금방 준비하고 나갈게!</span></div></div></div><div class="chat-spacer"></div><div class="inputbar"><span>＋</span><div>메시지를 입력하세요</div><span>☺</span></div></div>';
-  friends.innerHTML =
-    '<div class="friends-screen"><div class="friends-nav"><b>친구</b><span>⌕　＋　☰</span></div><div class="friend-search">친구 이름 검색</div><div class="friend-caption">내 프로필</div>' +
-    [
-      ["나", "오늘도 좋은 하루"],
-      ["민지", "오늘도 좋은 하루"],
-      ["서연", "산책 갈까요?"],
-      ["지우", "오늘도 좋은 하루"],
-    ]
-      .map(
-        (x, i) =>
-          '<div class="friend-item"><div class="friend-avatar profile-placeholder" aria-hidden="true"></div><div><b>' +
-          x[0] +
-          "</b><small>" +
-          x[1] +
-          "</small></div></div>",
-      )
-      .join("") +
-    '<nav class="fake-tab">' +
-    [
-      ["●", "친구"],
-      ["▤", "채팅"],
-      ["◉", "지금"],
-      ["◇", "쇼핑"],
-      ["•••", "더보기"],
-    ]
-      .map(
-        (x, i) =>
-          '<span style="color:' +
-          (i === 0 ? v.ink : v.accent) +
-          '"><b>' +
-          x[0] +
-          '</b><small style="color:' +
-          v.ink +
-          '">' +
-          x[1] +
-          "</small></span>",
-      )
-      .join("") +
-    "</nav></div>";
-  for (const el of [
-    chat.querySelector(".chat-screen"),
-    friends.querySelector(".friends-screen"),
-    $("#bubble-templates"),
-  ]) {
-    el.style.setProperty("--bg", v.bg);
-    el.style.setProperty("--main", v.main);
-    el.style.setProperty("--accent", v.accent);
-    el.style.setProperty("--send", v.send);
-    el.style.setProperty("--receive", v.receive);
-    el.style.setProperty("--ink", v.ink);
-  }
-  const chatScreen = chat.querySelector(".chat-screen"),
-    friendsScreen = friends.querySelector(".friends-screen");
-  window.PREVIEW_READY = paintPreviewPhoto(chatScreen, v.images?.chat?.data);
-  document.querySelectorAll(".color-open").forEach((b) => {
-    const k = b.dataset.color;
-    b.querySelector("i").style.background = v[k];
-    b.querySelector("code").textContent = v[k];
-  });
-  for (const el of [chatScreen, friendsScreen, $("#bubble-templates")]) {
-    el.style.setProperty(
-      "--bubble-stroke",
-      THEME_DESIGN.spec.bubble.strokeWidth + "px",
-    );
-    el.style.setProperty(
-      "--bubble-min-width",
-      THEME_DESIGN.spec.bubble.width + "px",
-    );
-    el.style.setProperty(
-      "--bubble-min-height",
-      THEME_DESIGN.spec.bubble.height + "px",
-    );
-    el.style.setProperty(
-      "--bubble-radius",
-      THEME_DESIGN.spec.bubble.styles[v.bubbleStyle].radius + "px",
-    );
-    el.style.setProperty(
-      "--bubble-pad-send",
-      THEME_DESIGN.padding(
-        "send",
-        "px",
-        undefined,
-        THEME_DESIGN.spec.bubble.strokeWidth,
-      ),
-    );
-    el.style.setProperty(
-      "--bubble-pad-receive",
-      THEME_DESIGN.padding(
-        "receive",
-        "px",
-        undefined,
-        THEME_DESIGN.spec.bubble.strokeWidth,
-      ),
-    );
-  }
-  const note = document.querySelector(".bubble-note");
-  if (note)
-    note.textContent =
-      "각진·둥근 모서리는 아이폰·안드로이드 공통 설정으로 생성해요.";
-}
-
-let previewPhotoRevision = 0,
-  previewPhotoUrl = null;
-async function paintPreviewPhoto(screen, imageData) {
-  const revision = ++previewPhotoRevision;
-  if (previewPhotoUrl) {
-    URL.revokeObjectURL(previewPhotoUrl);
-    previewPhotoUrl = null;
-  }
-  if (!imageData) return;
-  try {
-    const blob = await commonBackground(imageData);
-    if (revision !== previewPhotoRevision || !screen.isConnected) return;
-    previewPhotoUrl = URL.createObjectURL(blob);
-    screen.style.backgroundImage = 'url("' + previewPhotoUrl + '")';
-  } catch (error) {
-    if (revision === previewPhotoRevision)
-      toast("배경 이미지를 미리볼 수 없어요: " + error.message);
-  }
-}
-
-document.addEventListener("click", (e) => {
-  const bubbleChoice = e.target.closest("[data-bubble-style]");
-  if (bubbleChoice) {
-    s.bubbleStyle = bubbleChoice.dataset.bubbleStyle;
-    persist();
-    render();
-    return;
-  }
-  const color = e.target.closest("[data-color]");
-  if (color) {
-    openPicker(color.dataset.color);
-    return;
-  }
-  const sw = e.target.closest("[data-swatch]");
-  if (sw && activeKey) {
-    stagedColor = sw.dataset.swatch;
-    drawPicker();
-    preview();
-    return;
-  }
-  if (e.target.closest("[data-apply]") && activeKey) {
-    const finalColor = $("#staged-color");
-    if (finalColor) stagedColor = hex(finalColor.value);
-    s[activeKey] = stagedColor;
-    activeKey = null;
-    stagedColor = null;
-    stagedPalette = null;
-    persist();
-    render();
-    return;
-  }
-  if (e.target.closest("[data-cancel]")) {
-    activeKey = null;
-    stagedColor = null;
-    stagedPalette = null;
-    render();
-    return;
-  }
-  const pv = e.target.closest("[data-preset-preview]");
-  if (pv && !e.target.closest("[data-preset-apply]")) {
-    activeKey = null;
-    stagedColor = null;
-    stagedPalette = palettes.find((p) => p[0] === pv.dataset.presetPreview);
-    render();
-    return;
-  }
-  const ap = e.target.closest("[data-preset-apply]");
-  if (ap) {
-    const p = palettes.find((x) => x[0] === ap.dataset.presetApply);
-    [s.bg, s.main, s.accent, s.send, s.receive, s.ink] = p.slice(1);
-    activeKey = null;
-    stagedColor = null;
-    stagedPalette = null;
-    persist();
-    render();
-    return;
-  }
-});
-document.addEventListener("input", (e) => {
-  if (e.target.id === "name") {
-    s.name = e.target.value;
-    persist();
-  }
-  if (e.target.id === "staged-color" && activeKey) {
-    stagedColor = hex(e.target.value);
-    $("#color-picker-panel code").textContent = stagedColor;
-    preview();
-  }
-});
-document.addEventListener("change", (e) => {
-  if (e.target.id === "staged-color" && activeKey) {
-    stagedColor = hex(e.target.value);
-    const code = $("#color-picker-panel code");
-    if (code) code.textContent = stagedColor;
-    preview();
-  }
-});
-async function normalizeUserImage(file) {
-  if (!file.type.startsWith("image/"))
-    throw Error("이미지 파일을 선택해주세요.");
-  if (file.size > 20 * 1024 * 1024)
-    throw Error("이미지 파일은 20MB 이하로 선택해주세요.");
-  const bitmap = await createImageBitmap(file);
-  try {
-    const max = 1440,
-      scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height)),
-      c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(bitmap.width * scale));
-    c.height = Math.max(1, Math.round(bitmap.height * scale));
-    c.getContext("2d").drawImage(bitmap, 0, 0, c.width, c.height);
-    return { data: c.toDataURL("image/jpeg", 0.84), name: file.name };
-  } finally {
-    bitmap.close();
-  }
-}
-$('[data-image-input="chat"]').addEventListener("change", async (e) => {
-  const file = e.currentTarget.files?.[0];
-  if (!file) return;
-  try {
-    s.images.chat = await normalizeUserImage(file);
-    persist();
-    render();
-    toast("채팅 배경을 적용했어요.");
-  } catch (err) {
-    toast("이미지를 불러오지 못했어요: " + err.message);
-  }
-  e.currentTarget.value = "";
-});
-document.addEventListener("click", (e) => {
-  const button = e.target.closest("[data-remove-image]");
-  if (!button) return;
-  const key = button.dataset.removeImage;
-  if (key !== "chat") return;
-  s.images.chat = null;
-  const input = $('[data-image-input="chat"]');
-  if (input) input.value = "";
+function commit(change) {
+  const next = structuredClone(s);
+  change(next);
+  const normalized = THEME_DESIGN.normalize(next);
+  remember();
+  s = normalized;
   persist();
   render();
-  toast("업로드 이미지를 제거했어요.");
-});
-$("#installGuide").onclick = () => $("#install-modal").showModal();
-$("#install-modal .modal-close").onclick = () => $("#install-modal").close();
-$("#install-modal").addEventListener("click", (e) => {
-  if (e.target === $("#install-modal")) $("#install-modal").close();
-});
-document.querySelectorAll("[data-guide-tab]").forEach((tab) =>
-  tab.addEventListener("click", () => {
-    document.querySelectorAll("[data-guide-tab]").forEach((b) => {
-      b.classList.toggle("active", b === tab);
-      b.setAttribute("aria-selected", b === tab ? "true" : "false");
-    });
-    document
-      .querySelectorAll("[data-guide-panel]")
-      .forEach(
-        (panel) =>
-          (panel.hidden = panel.dataset.guidePanel !== tab.dataset.guideTab),
+}
+function persist() {
+  clearTimeout(saveTimer);
+  saveRevision++;
+  $("#save-status").textContent = "변경 있음 · 저장 대기";
+  saveTimer = setTimeout(() => saveNow().catch(() => {}), 600);
+}
+async function saveNow() {
+  clearTimeout(saveTimer);
+  const revision = saveRevision,
+    design = current();
+  $("#save-status").textContent = "임시저장 중…";
+  saveQueue = saveQueue.catch(() => {}).then(() => THEME_STORE.save(design));
+  try {
+    await saveQueue;
+    if (revision === saveRevision)
+      $("#save-status").textContent = "이 브라우저에 임시저장됨";
+    return true;
+  } catch (error) {
+    $("#save-status").textContent = "저장 실패 · 원본 백업 필요";
+    toast(error.message);
+    throw error;
+  }
+}
+function preview() {
+  if (!s) return;
+  androidInvalidateDownload();
+  window.PREVIEW_READY = THEME_PREVIEW.render(current(), {
+    platform: previewPlatform,
+    active: activeTab,
+    screen: previewScreen,
+    selectedTab,
+    digits,
+    pressed,
+  });
+}
+function render() {
+  if (!s) return;
+  $("#name").value = s.name;
+  THEME_CONTROLS.render(s, activeTab);
+  document
+    .querySelectorAll("[data-editor-tab]")
+    .forEach((button) =>
+      button.setAttribute(
+        "aria-selected",
+        String(button.dataset.editorTab === activeTab),
+      ),
+    );
+  document
+    .querySelectorAll("[data-preview-platform]")
+    .forEach((button) =>
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.previewPlatform === previewPlatform),
+      ),
+    );
+  $("#undo").disabled = !undoStack.length;
+  $("#redo").disabled = !redoStack.length;
+  $("#editor-title").textContent = {
+    all: "전체 색상",
+    friends: "친구탭",
+    chat: "대화방",
+    lock: "잠금화면",
+  }[activeTab];
+  preview();
+}
+async function openProjects() {
+  try {
+    await saveNow();
+    const rows = await THEME_STORE.list(),
+      list = $("#project-list");
+    list.replaceChildren();
+    for (const row of rows) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.loadProject = row.id;
+      button.className = "project-card";
+      button.setAttribute("aria-label", row.name + " 이어서 편집");
+      const design = THEME_DESIGN.normalize(row.design),
+        cover = document.createElement("span");
+      cover.className = "project-cover";
+      cover.style.backgroundColor = THEME_DESIGN.colors(design).friendBg;
+      const photo = design.images.chat || design.images.friends;
+      if (photo) {
+        cover.style.backgroundImage = 'url("' + photo.data + '")';
+        cover.style.backgroundPosition =
+          (photo.crop.x ?? 50) + "% " + (photo.crop.y ?? 50) + "%";
+      }
+      for (const [role, group] of [
+        ["receive", false],
+        ["send", false],
+        ["receive", true],
+      ]) {
+        const settings = THEME_DESIGN.bubble(design, role, group),
+          bubble = document.createElement("span");
+        bubble.className = "project-mini-bubble " + role;
+        bubble.style.background = settings.fill;
+        bubble.style.borderColor = settings.border;
+        bubble.style.borderRadius =
+          THEME_DESIGN.spec.bubble.styles[settings.style].radius + "px";
+        cover.append(bubble);
+      }
+      const icons = document.createElement("span");
+      icons.className = "project-mini-tabs";
+      icons.style.background = THEME_DESIGN.colors(design).tabBg;
+      for (const type of ["Friends", "Chats", "Now", "Shopping", "More"]) {
+        const icon = document.createElement("i");
+        icon.style.maskImage = icon.style.webkitMaskImage =
+          'url("' + THEME_ICONS.source(type) + '")';
+        icon.style.background = THEME_DESIGN.tabColor(
+          design,
+          type,
+          type === "Friends",
+        );
+        icons.append(icon);
+      }
+      cover.append(icons);
+      const title = document.createElement("b"),
+        date = document.createElement("small");
+      title.textContent = row.name;
+      const modified = new Date(row.updatedAt);
+      date.textContent =
+        modified.toLocaleDateString() === new Date().toLocaleDateString()
+          ? "오늘"
+          : modified.toLocaleDateString("ko-KR");
+      if (row.id === s.projectId) date.textContent += " · 편집 중";
+      button.append(cover, title, date);
+      list.append(button);
+    }
+    if (!rows.length) list.textContent = "저장한 작업이 없습니다.";
+    $("#project-count").textContent = rows.length + "개";
+    $("#projects-dialog").showModal();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+async function normalizeUserImage(file, key) {
+  if (
+    !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
+    file.size > 20 * 1024 * 1024
+  )
+    throw Error("PNG·JPEG·WebP 이미지(20MB 이하)를 선택해주세요.");
+  const image = await createImageBitmap(file);
+  try {
+    const size = /^code\d|^lockPress$/.test(key) ? 256 : 1440;
+    const scale = Math.min(1, size / Math.max(image.width, image.height)),
+      c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(image.width * scale));
+    c.height = Math.max(1, Math.round(image.height * scale));
+    c.getContext("2d").drawImage(image, 0, 0, c.width, c.height);
+    const data = c.toDataURL(
+      file.type === "image/png" ? "image/png" : "image/jpeg",
+      0.85,
+    );
+    if (data.length > 6_000_000)
+      throw Error(
+        "이미지의 저장 크기가 큽니다. 해상도를 줄인 뒤 다시 선택해주세요.",
       );
-  }),
-);
+    return {
+      name: file.name,
+      data,
+      crop: { x: 50, y: 50, zoom: 1 },
+    };
+  } finally {
+    image.close();
+  }
+}
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("button");
+  if (!button || !s) return;
+  if (button.hasAttribute("data-new-project")) {
+    $("#projects-dialog").close();
+    $("#new-project").click();
+    return;
+  }
+  if (button.dataset.previewTab) {
+    selectedTab = button.dataset.previewTab;
+    preview();
+    return;
+  }
+  if (button.dataset.editorTab) {
+    activeTab = button.dataset.editorTab;
+    if (activeTab !== "all") previewScreen = activeTab;
+    render();
+    return;
+  }
+  if (button.dataset.screenSelect) {
+    previewScreen = button.dataset.screenSelect;
+    preview();
+    return;
+  }
+  if (button.dataset.previewPlatform) {
+    previewPlatform = button.dataset.previewPlatform;
+    render();
+    return;
+  }
+  if (button.dataset.bubbleStyle) {
+    commit((v) => (v.bubbleStyle = button.dataset.bubbleStyle));
+    return;
+  }
+  if (button.hasAttribute("data-clear")) {
+    commit((v) => setPath(v, button.dataset.clear, null));
+    return;
+  }
+  if (button.hasAttribute("data-palette")) {
+    commit((v) =>
+      THEME_DESIGN.spec.colors.forEach(
+        ({ key }, n) => (v[key] = palettes[Number(button.dataset.palette)][n]),
+      ),
+    );
+    return;
+  }
+  if (button.hasAttribute("data-remove-image")) {
+    commit((v) => (v.images[button.dataset.removeImage] = null));
+    return;
+  }
+  if (button.hasAttribute("data-tabs-apply")) {
+    commit((v) => {
+      for (const type of Object.keys(v.tabs))
+        v.tabs[type] = structuredClone(v.tabs.Friends);
+    });
+    return;
+  }
+  if (button.hasAttribute("data-lock-apply")) {
+    commit((v) => {
+      for (let n = 1; n < 4; n++)
+        for (const state of ["empty", "filled"]) {
+          v.lock[state][n] = v.lock[state][0];
+          const suffix = state === "filled" ? "Filled" : "";
+          v.images["code" + n + suffix] = structuredClone(
+            v.images["code0" + suffix],
+          );
+        }
+    });
+    return;
+  }
+  if (button.dataset.keypad) {
+    pressed = button.dataset.keypad;
+    digits =
+      pressed === "취소"
+        ? 0
+        : pressed === "⌫"
+          ? Math.max(0, digits - 1)
+          : Math.min(4, digits + 1);
+    preview();
+    return;
+  }
+  if (button.dataset.loadProject) {
+    try {
+      await saveNow();
+      const row = await THEME_STORE.load(button.dataset.loadProject);
+      if (!row) throw Error("작업을 찾지 못했습니다.");
+      s = THEME_DESIGN.normalize(row.design);
+      undoStack.length = redoStack.length = 0;
+      persist();
+      render();
+      $("#projects-dialog").close();
+    } catch (error) {
+      toast(error.message);
+    }
+    return;
+  }
+  if (button.hasAttribute("data-close-dialog"))
+    button.closest("dialog").close();
+});
+document.addEventListener("input", (event) => {
+  const el = event.target,
+    path = el.dataset.edit || (el.id === "name" ? "name" : null);
+  if (!path || !s) return;
+  if (editingPath !== path) {
+    remember();
+    editingPath = path;
+  }
+  setPath(
+    s,
+    path,
+    el.type === "range"
+      ? Number(el.value)
+      : el.type === "checkbox"
+        ? el.checked
+        : el.value,
+  );
+  if (path.startsWith("tabs."))
+    selectedTab = path.endsWith(".selected") ? path.split(".")[1] : "";
+  if (path.startsWith("lock."))
+    digits =
+      Number(path.split(".")[2]) + (path.split(".")[1] === "filled" ? 1 : 0);
+  persist();
+  preview();
+  if (el.type === "color")
+    el.closest(".setting-row").querySelector("code").textContent =
+      el.value.toUpperCase();
+});
+document.addEventListener("change", async (event) => {
+  const el = event.target;
+  editingPath = null;
+  if (el.dataset.edit || el.id === "name") {
+    s = THEME_DESIGN.normalize(s);
+    render();
+    return;
+  }
+  if (el.dataset.imageInput) {
+    const file = el.files?.[0];
+    if (!file) return;
+    const key = el.dataset.imageInput;
+    try {
+      const image = await normalizeUserImage(file, key);
+      commit((v) => (v.images[key] = image));
+    } catch (error) {
+      toast(error.message);
+    }
+    return;
+  }
+  if (el.id === "import-project") {
+    const file = el.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 80_000_000) throw Error("백업 파일이 너무 큽니다.");
+      const restored = THEME_STORE.restore(await file.text());
+      await saveNow();
+      s = restored;
+      s.projectId ||= projectId();
+      undoStack.length = redoStack.length = 0;
+      persist();
+      render();
+      await saveNow();
+      toast("원본 백업을 불러왔습니다.");
+    } catch (error) {
+      toast(error.message);
+    }
+    el.value = "";
+  }
+});
+$("#undo").onclick = () => {
+  if (!undoStack.length) return;
+  redoStack.push(structuredClone(s));
+  s = undoStack.pop();
+  persist();
+  render();
+};
+$("#redo").onclick = () => {
+  if (!redoStack.length) return;
+  undoStack.push(structuredClone(s));
+  s = redoStack.pop();
+  persist();
+  render();
+};
+$("#reset").onclick = () =>
+  commit((v) => {
+    const id = v.projectId;
+    Object.keys(v).forEach((key) => delete v[key]);
+    Object.assign(v, THEME_DESIGN.normalize({ projectId: id }));
+  });
+$("#save-project").onclick = () =>
+  saveNow()
+    .then(() => toast("이 브라우저에 저장했습니다."))
+    .catch(() => {});
+$("#load-project").onclick = openProjects;
+$("#new-project").onclick = async () => {
+  try {
+    await saveNow();
+    s = THEME_DESIGN.normalize({ projectId: projectId(), name: "새 테마" });
+    undoStack.length = redoStack.length = 0;
+    persist();
+    render();
+  } catch (error) {
+    toast(error.message);
+  }
+};
+$("#backup-project").onclick = () =>
+  download(THEME_STORE.backup(current()), safeName(s.name) + ".talktheme.json");
 $("#export").onclick = async () => {
-  const b = $("#export");
-  b.disabled = true;
+  const button = $("#export");
+  button.disabled = true;
   try {
     const result = await IOS_THEME_EXPORTER.build(current());
     download(result.zip, result.name + ".ktheme");
     toast(
       `패키지 확인 완료 · ${result.report.images}개 이미지 · ZIP ${result.archiveCheck.fileCount}개 파일 검증`,
     );
-  } catch (err) {
-    console.error(err);
-    toast("내보내기 실패: " + err.message);
+  } catch (error) {
+    toast(error.message);
   } finally {
-    b.disabled = false;
+    button.disabled = false;
   }
 };
 $("#exportAndroid").onclick = exportAndroidApk;
-$("#reset").onclick = () => {
-  s = { ...DEFAULTS, images: { chat: null } };
-  activeKey = null;
-  stagedColor = null;
-  stagedPalette = null;
-  persist();
-  render();
-  toast("컬러 초안을 초기화했어요.");
-};
+$("#installGuide").onclick = () => $("#install-modal").showModal();
+document.querySelectorAll("[data-guide-tab]").forEach(
+  (button) =>
+    (button.onclick = () => {
+      document
+        .querySelectorAll("[data-guide-tab]")
+        .forEach((b) => b.setAttribute("aria-selected", String(b === button)));
+      document
+        .querySelectorAll("[data-guide-panel]")
+        .forEach(
+          (panel) =>
+            (panel.hidden =
+              panel.dataset.guidePanel !== button.dataset.guideTab),
+        );
+    }),
+);
+window.addEventListener("pagehide", () => {
+  if (s) saveNow().catch(() => {});
+});
+window.addEventListener("beforeunload", (event) => {
+  if ($("#save-status").textContent !== "이 브라우저에 임시저장됨") {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
 window.THEME_READY = THEME_DESIGN.ready
-  .then((spec) => {
+  .then(async () => {
     THEME_DESIGN.assertSupport("아이폰", IOS_THEME_EXPORTER);
     THEME_DESIGN.assertSupport("안드로이드", ANDROID_THEME_EXPORTER);
-    Object.assign(DEFAULTS, spec.defaults);
-    defs = spec.colors.map(({ label, key }) => [label, key]);
-    s = THEME_DESIGN.normalize(stored);
-    const migrated =
-      stored.bubbleStyle &&
-      !Object.hasOwn(spec.bubble.styles, stored.bubbleStyle);
-    if (migrated) persist();
+    let saved;
+    try {
+      const id = localStorage.getItem("talktheme-last-project");
+      if (id) saved = (await THEME_STORE.load(id))?.design;
+      if (!saved) saved = JSON.parse(localStorage.getItem("talktheme") || "{}");
+    } catch (error) {
+      toast(error.message || "기존 임시저장을 읽지 못했습니다.");
+    }
+    s = THEME_DESIGN.normalize(saved);
+    s.projectId ||= projectId();
     render();
-    for (const id of ["export", "exportAndroid", "reset"])
-      $("#" + id).disabled = false;
-    if (migrated)
-      toast(
-        "두 기기 공통 템플릿을 적용했어요. 이전 점선·물결은 둥근 모서리로 변경됐습니다.",
-      );
-    return spec;
+    document
+      .querySelectorAll("[data-ready]")
+      .forEach((el) => (el.disabled = false));
+    persist();
+    if (
+      saved?.bubbleStyle &&
+      !Object.hasOwn(THEME_DESIGN.spec.bubble.styles, saved.bubbleStyle)
+    )
+      toast("이전 점선·물결은 두 기기 공통 둥근 모서리로 변경됐습니다.");
+    return THEME_DESIGN.spec;
   })
   .catch((error) => {
-    console.error(error);
     toast(error.message + " 페이지를 새로고침해주세요.");
+    throw error;
   });

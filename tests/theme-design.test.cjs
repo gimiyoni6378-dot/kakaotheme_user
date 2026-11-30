@@ -38,14 +38,14 @@ test("common templates, six colors and role padding come from one specification"
   const input = {
     ...spec.defaults,
     bg: "#aBcDeF",
-    images: { chat: { data: "test-photo", name: "photo" } },
+    images: { chat: { data: "data:image/png;base64,dGVzdA==", name: "photo" } },
   };
   const snapshot = m.snapshot(input);
   assert.equal(snapshot.bg, "#ABCDEF");
   assert(snapshot.buildVersion >= 101 && snapshot.buildVersion <= 2100000000);
   assert(m.snapshot(input).buildVersion > snapshot.buildVersion);
   input.images.chat.data = "changed-after-click";
-  assert.equal(snapshot.images.chat.data, "test-photo");
+  assert.equal(snapshot.images.chat.data, "data:image/png;base64,dGVzdA==");
   for (const { key } of spec.colors)
     assert.equal(m.resolve("$" + key, snapshot), snapshot[key]);
 });
@@ -60,10 +60,47 @@ test("legacy patterns migrate explicitly, while exports reject unsupported patte
     assert.throws(() => m.snapshot({ ...spec.defaults, bubbleStyle }));
   }
   assert.throws(() => m.snapshot({ ...spec.defaults, ink: "rgba(0,0,0,0)" }));
-  assert.deepEqual(plain(m.normalize(null)), {
-    ...spec.defaults,
-    images: { chat: null },
-  });
+  assert.deepEqual(plain(m.normalize(null)), plain(m.normalize({})));
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.keys(spec.defaults).map((key) => [key, m.normalize(null)[key]]),
+    ),
+    {
+      ...spec.defaults,
+    },
+  );
+});
+
+test("screen overrides, bubble states and safe crops survive independent snapshots", async () => {
+  const m = await model(),
+    v = m.normalize({
+      ...spec.defaults,
+      details: { friendBg: "#123456" },
+      bubbles: {
+        linked: false,
+        send: { fill: "#112233" },
+        sendGroup: { fill: "#223344", style: "square" },
+      },
+      images: {
+        friends: {
+          data: "data:image/png;base64,dGVzdA==",
+          crop: { x: -20, y: 120, zoom: 8 },
+        },
+      },
+    });
+  assert.equal(m.colors(v).friendBg, "#123456");
+  assert.equal(m.colors(v).statusInk, v.ink);
+  assert.equal(m.bubble(v, "send", false).fill, "#112233");
+  assert.equal(m.bubble(v, "send", true).fill, "#223344");
+  assert.deepEqual(plain(v.images.friends.crop), { x: 0, y: 100, zoom: 3 });
+  assert.equal(
+    m.normalize({ images: { chat: { data: "javascript:alert(1)" } } }).images
+      .chat,
+    null,
+  );
+  const frozen = m.snapshot(v);
+  v.details.friendBg = "#FFFFFF";
+  assert.equal(frozen.details.friendBg, "#123456");
 });
 
 test("iOS and Android adapters declare support independently before common features are enabled", async () => {

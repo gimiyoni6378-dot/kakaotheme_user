@@ -16,10 +16,11 @@ function download(blob, name) {
 }
 let backgroundCacheKey = null,
   backgroundCachePromise = null;
-async function commonBackground(imageData) {
-  if (backgroundCacheKey === imageData && backgroundCachePromise)
+async function commonBackground(imageData, crop = {}) {
+  const cacheKey = JSON.stringify([imageData, crop]);
+  if (backgroundCacheKey === cacheKey && backgroundCachePromise)
     return backgroundCachePromise;
-  backgroundCacheKey = imageData;
+  backgroundCacheKey = cacheKey;
   backgroundCachePromise = (async () => {
     const spec = THEME_DESIGN.spec.background,
       source = new Image();
@@ -33,12 +34,12 @@ async function commonBackground(imageData) {
         c.width / source.naturalWidth,
         c.height / source.naturalHeight,
       ),
-      sw = c.width / scale,
-      sh = c.height / scale;
+      sw = c.width / scale / (crop.zoom || 1),
+      sh = c.height / scale / (crop.zoom || 1);
     x.drawImage(
       source,
-      (source.naturalWidth - sw) / 2,
-      (source.naturalHeight - sh) / 2,
+      (source.naturalWidth - sw) * ((crop.x ?? 50) / 100),
+      (source.naturalHeight - sh) * ((crop.y ?? 50) / 100),
       sw,
       sh,
       0,
@@ -62,16 +63,6 @@ function canvasBlob(c) {
     ),
   );
 }
-const TAB_GLYPHS = {
-  Friends: "●",
-  Chats: "▤",
-  Now: "◉",
-  Local: "⌖",
-  Piccoma: "▣",
-  Shopping: "◇",
-  Call: "☎",
-  More: "•••",
-};
 const TAB_LABELS = {
   Friends: "친구",
   Chats: "채팅",

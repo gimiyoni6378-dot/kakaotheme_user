@@ -23,7 +23,7 @@ try:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         archive = root / 'project.zip'
-        fixture = Path(__file__).resolve().parents[2] / '.test-output/common-rounded-plain.zip'
+        fixture = Path(__file__).resolve().parents[2] / '.test-output/advanced-android.zip'
         if not fixture.exists():
             raise SystemExit('Run npm test at the repository root to generate actual platform adapter fixtures')
         shutil.copyfile(fixture, archive)

@@ -2,14 +2,14 @@
 (() => {
   let spec;
   let lastBuildVersion = 100;
-  const ready = fetch("android-apk-service/theme-spec.json?v=20261127-cleanup1")
+  const ready = fetch("android-apk-service/theme-spec.json?v=20261130-editor2")
     .then((response) => {
       if (!response.ok) throw Error("공통 테마 설정을 불러오지 못했습니다.");
       return response.json();
     })
     .then((value) => {
       if (
-        value.version !== 1 ||
+        value.version !== 2 ||
         !value.bubble?.styles?.square ||
         !value.bubble?.styles?.rounded ||
         value.colors?.length !== 6
@@ -31,7 +31,77 @@
       result.name = value.name.slice(0, 30);
     if (Object.hasOwn(spec.bubble.styles, value.bubbleStyle))
       result.bubbleStyle = value.bubbleStyle;
-    result.images = { chat: structuredClone(value.images?.chat || null) };
+    result.projectId =
+      typeof value.projectId === "string" &&
+      /^[a-z0-9-]{8,64}$/i.test(value.projectId)
+        ? value.projectId
+        : null;
+    result.details = {};
+    for (const { key } of spec.detailColors)
+      if (isColor(value.details?.[key]))
+        result.details[key] = value.details[key].toUpperCase();
+    result.tabs = {};
+    for (const type of [
+      "Friends",
+      "Chats",
+      "Now",
+      "Shopping",
+      "More",
+      "Local",
+      "Piccoma",
+      "Call",
+    ]) {
+      result.tabs[type] = {};
+      for (const state of ["normal", "selected"])
+        if (isColor(value.tabs?.[type]?.[state]))
+          result.tabs[type][state] = value.tabs[type][state].toUpperCase();
+    }
+    result.bubbles = { linked: value.bubbles?.linked !== false };
+    for (const role of ["send", "receive", "sendGroup", "receiveGroup"]) {
+      const input = value.bubbles?.[role] || {},
+        output = {};
+      for (const key of ["fill", "border"])
+        if (isColor(input[key])) output[key] = input[key].toUpperCase();
+      if (Object.hasOwn(spec.bubble.styles, input.style))
+        output.style = input.style;
+      result.bubbles[role] = output;
+    }
+    result.lock = { empty: [], filled: [] };
+    for (const state of ["empty", "filled"])
+      for (let n = 0; n < 4; n++)
+        result.lock[state][n] = isColor(value.lock?.[state]?.[n])
+          ? value.lock[state][n].toUpperCase()
+          : null;
+    result.images = {};
+    for (const key of [
+      "chat",
+      "friends",
+      "lock",
+      "lockPress",
+      ...Array.from({ length: 4 }, (_, n) => [
+        "code" + n,
+        "code" + n + "Filled",
+      ]).flat(),
+    ]) {
+      const image = value.images?.[key];
+      result.images[key] =
+        image &&
+        typeof image.data === "string" &&
+        /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(
+          image.data,
+        ) &&
+        image.data.length <= 6_000_000
+          ? {
+              data: image.data,
+              name: String(image.name || "이미지").slice(0, 100),
+              crop: {
+                x: bounded(image.crop?.x, 0, 100, 50),
+                y: bounded(image.crop?.y, 0, 100, 50),
+                zoom: bounded(image.crop?.zoom, 1, 3, 1),
+              },
+            }
+          : null;
+    }
     return result;
   }
   function snapshot(value) {
@@ -54,8 +124,40 @@
   }
   function resolve(value, design) {
     return typeof value === "string" && value.startsWith("$")
-      ? design[value.slice(1)]
+      ? colors(design)[value.slice(1)]
       : value;
+  }
+  function bounded(value, min, max, fallback) {
+    return Number.isFinite(value)
+      ? Math.min(max, Math.max(min, value))
+      : fallback;
+  }
+  function colors(design) {
+    const result = Object.fromEntries(
+      spec.colors.map(({ key }) => [key, design[key]]),
+    );
+    for (const { key, fallback } of spec.detailColors)
+      result[key] = design.details?.[key] || design[fallback];
+    return result;
+  }
+  function bubble(design, role, group = false) {
+    const base = {
+      fill: design[role],
+      border: design.accent,
+      style: design.bubbleStyle,
+    };
+    if (design.bubbles?.linked !== false) return base;
+    return {
+      ...base,
+      ...design.bubbles?.[role],
+      ...(group ? design.bubbles?.[role + "Group"] : {}),
+    };
+  }
+  function tabColor(design, type, selected) {
+    return (
+      design.tabs?.[type]?.[selected ? "selected" : "normal"] ||
+      (selected ? design.ink : design.accent)
+    );
   }
   function padding(
     role,
@@ -92,5 +194,8 @@
     resolve,
     padding,
     assertSupport,
+    colors,
+    bubble,
+    tabColor,
   };
 })();

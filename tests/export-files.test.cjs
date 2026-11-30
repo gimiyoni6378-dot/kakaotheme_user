@@ -246,7 +246,7 @@ require("node:test")(
         );
         const css = im.get("KakaoTalkTheme.css").toString(),
           design = JSON.parse(am.get("talktheme-bubbles.json"));
-        assert.equal(design.version, 2);
+        assert.equal(design.version, 3);
         assert.equal(design.style, style);
         for (const { key } of w.THEME_DESIGN.spec.colors)
           assert.equal(design.colors[key], theme[key]);
@@ -432,6 +432,195 @@ require("node:test")(
           "separate files, colors, photo, bubble pixels and stretch reference",
         );
       }
+    // Detailed controls must reach each platform's files, including the Android lock resources.
+    const advanced = w.THEME_DESIGN.normalize({
+      ...v,
+      projectId: "12345678-1234-4234-8234-123456789abc",
+      details: Object.fromEntries(
+        w.THEME_DESIGN.spec.detailColors.map(({ key }, n) => [
+          key,
+          "#" + (0x283040 + n * 0x040302).toString(16),
+        ]),
+      ),
+      bubbles: {
+        linked: false,
+        send: { fill: "#114477", border: "#CC4411", style: "square" },
+        sendGroup: { fill: "#225588", border: "#DD5522", style: "rounded" },
+        receive: { fill: "#336699", border: "#EE6633", style: "rounded" },
+        receiveGroup: { fill: "#4477AA", border: "#FF7744", style: "square" },
+      },
+      tabs: Object.fromEntries(
+        ["Friends", "Chats", "Now", "Shopping", "More"].map((type) => [
+          type,
+          { normal: "#A12345", selected: "#1267AB" },
+        ]),
+      ),
+      lock: {
+        empty: ["#112233", "#223344", "#334455", "#445566"],
+        filled: ["#556677", "#667788", "#778899", "#8899AA"],
+      },
+      images: {
+        chat: { data: photo, crop: { x: 0, y: 100, zoom: 1.5 } },
+        friends: { data: photo, crop: { x: 100, y: 0, zoom: 2 } },
+        lock: { data: photo, crop: { x: 30, y: 70, zoom: 1.2 } },
+        code0: { data: photo },
+        code0Filled: { data: photo },
+        lockPress: { data: photo },
+      },
+    });
+    const ia = await w.IOS_THEME_EXPORTER.build(advanced),
+      aa = await w.ANDROID_THEME_EXPORTER.build(advanced);
+    const ifiles = await unzip(ia.zip),
+      afiles = await unzip(aa.zip),
+      css = ifiles.get("KakaoTalkTheme.css").toString();
+    const resolved = w.THEME_DESIGN.colors(advanced);
+    for (const [selector, props] of Object.entries(
+      w.THEME_DESIGN.spec.ios.styles,
+    )) {
+      const body = css.match(
+        new RegExp(selector + "\\s*\\{([\\s\\S]*?)\\}"),
+      )?.[1];
+      assert(body, selector);
+      for (const [property, binding] of Object.entries(props))
+        assert(
+          body.includes(property + ": " + resolved[binding.slice(1)]) ||
+            new RegExp(
+              property + "\\s*:\\s*" + resolved[binding.slice(1)],
+            ).test(body),
+          selector + " " + property,
+        );
+    }
+    for (const [path, bindings] of [
+      ["src/main/theme/values/colors.xml", w.THEME_DESIGN.spec.android.colors],
+      ["src/main/res/values/colors.xml", w.THEME_DESIGN.spec.android.appColors],
+    ]) {
+      const xml = afiles.get(path).toString();
+      for (const [key, binding] of Object.entries(bindings))
+        assert(
+          new RegExp(
+            '<color name="' +
+              key +
+              '">' +
+              resolved[binding.slice(1)] +
+              "</color>",
+            "i",
+          ).test(xml),
+          key,
+        );
+    }
+    for (const [role, iosRole, androidRole] of [
+      ["send", "Send", "me"],
+      ["receive", "Receive", "you"],
+    ])
+      for (const sequence of ["01", "02"]) {
+        const a = await image(
+            ifiles.get(`Images/chatroomBubble${iosRole}${sequence}@3x.png`),
+          ),
+          b = await image(
+            afiles.get(
+              `src/main/theme/drawable-xxhdpi/theme_chatroom_bubble_${androidRole}_${sequence}_image.9.png`,
+            ),
+          );
+        assert.equal(
+          maxDelta(
+            a.getContext("2d").getImageData(0, 0, a.width, a.height).data,
+            b.getContext("2d").getImageData(1, 1, a.width, a.height).data,
+          ),
+          0,
+        );
+      }
+    for (const [key, iosName, androidName] of [
+      ["chat", "chatroomBgImage", "theme_chatroom_background_image"],
+      ["friends", "mainBgImage", "theme_background_image"],
+      ["lock", "passcodeBgImage", "theme_passcode_background_image"],
+    ]) {
+      const expected = Buffer.from(
+        await (
+          await w.commonBackground(
+            advanced.images[key].data,
+            advanced.images[key].crop,
+          )
+        ).arrayBuffer(),
+      );
+      assert(ifiles.get("Images/" + iosName + "@3x.png").equals(expected));
+      const counterparts = [...afiles].filter(([path]) =>
+        path.endsWith("/" + androidName + ".png"),
+      );
+      assert(counterparts.length > 0, key);
+      for (const [, bytes] of counterparts) assert(bytes.equals(expected), key);
+    }
+    for (const [type] of Object.entries(advanced.tabs).filter(
+      ([, states]) => states.normal,
+    ))
+      for (const selected of [false, true]) {
+        const name = `Images/maintabIco${type}${selected ? "Selected" : ""}@3x.png`,
+          im = await image(ifiles.get(name));
+        const pixels = im
+            .getContext("2d")
+            .getImageData(0, 0, im.width, im.height).data,
+          color = selected ? [0x12, 0x67, 0xab] : [0xa1, 0x23, 0x45];
+        let found = false;
+        for (let i = 0; i < pixels.length; i += 4)
+          if (pixels[i + 3] > 250) {
+            assert.deepEqual(Array.from(pixels.slice(i, i + 3)), color);
+            found = true;
+            break;
+          }
+        assert(found, type);
+      }
+    async function assertOpaqueColor(bytes, hex) {
+      const im = await image(bytes),
+        pixels = im
+          .getContext("2d")
+          .getImageData(0, 0, im.width, im.height).data;
+      const rgb = hex.match(/[a-f0-9]{2}/gi).map((x) => parseInt(x, 16));
+      let found = false;
+      for (let i = 0; i < pixels.length; i += 4)
+        if (pixels[i + 3] > 250) {
+          assert.deepEqual(Array.from(pixels.slice(i, i + 3)), rgb);
+          found = true;
+          break;
+        }
+      assert(found, "missing visible pixels");
+    }
+    for (let n = 1; n < 4; n++)
+      for (const filled of [false, true]) {
+        const color = advanced.lock[filled ? "filled" : "empty"][n],
+          suffix = String(n + 1).padStart(2, "0");
+        await assertOpaqueColor(
+          ifiles.get(
+            `Images/passcodeImgCode${suffix}${filled ? "Selected" : ""}@3x.png`,
+          ),
+          color,
+        );
+        const matches = [...afiles].filter(([path]) =>
+          path.endsWith(
+            `/theme_passcode_${suffix}${filled ? "_checked" : ""}_image.png`,
+          ),
+        );
+        assert(matches.length > 0);
+        for (const [, bytes] of matches) await assertOpaqueColor(bytes, color);
+      }
+    for (const [name, bytes] of afiles) {
+      const match = name.match(
+        /theme_maintab_ico_(friends|chats|now|shopping|more)(_focused)?_image\.png$/,
+      );
+      if (!match) continue;
+      await assertOpaqueColor(bytes, match[2] ? "#1267AB" : "#A12345");
+    }
+    for (const [platform, result, extension] of [
+      ["ios", ia, "ktheme"],
+      ["android", aa, "zip"],
+    ])
+      await fs.writeFile(
+        path.join(output, "advanced-" + platform + "." + extension),
+        Buffer.from(await result.zip.arrayBuffer()),
+      );
+    const renamed = await w.ANDROID_THEME_EXPORTER.build({
+      ...advanced,
+      name: "이름만 변경",
+    });
+    assert.equal(renamed.packageId, aa.packageId);
     await fs.writeFile(
       path.join(output, "common-results.json"),
       JSON.stringify(results, null, 2),
@@ -461,14 +650,14 @@ require("node:test")(
       if (url.pathname === "/api/session") {
         assert.equal(options.method, "POST");
         assert.equal(options.headers["Content-Type"], "application/json");
-        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 1 });
+        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 2 });
         return new Response(
           JSON.stringify({
             builderUrl: "https://build.unit.test",
             token: "test-capability",
             expiresAt: Date.now() + 60_000,
             bubbleRendererVersion: 2,
-            designSpecVersion: 1,
+            designSpecVersion: 2,
           }),
         );
       }

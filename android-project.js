@@ -34,28 +34,35 @@
   }
 
   function androidTabAsset(bytes, type, selected, v) {
-    return androidCanvas(bytes, (ctx, c) => {
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = selected ? v.ink : v.accent;
-      ctx.font = `${Math.round(c.height * (type === "More" ? 0.34 : 0.52))}px sans-serif`;
-      ctx.fillText(
-        TAB_GLYPHS[type],
-        c.width / 2,
-        c.height * 0.31,
-        c.width * 0.9,
+    return androidCanvas(bytes, async (ctx, c) =>
+      ctx.drawImage(
+        await THEME_ICONS.canvas(
+          type,
+          THEME_DESIGN.tabColor(v, type, selected),
+          c.width,
+          c.height,
+        ),
+        0,
+        0,
+      ),
+    );
+  }
+  async function androidImageAsset(bytes, image) {
+    return androidCanvas(bytes, async (ctx, c) => {
+      const source = await createImageBitmap(
+        new Blob([await (await fetch(image.data)).arrayBuffer()]),
       );
-      ctx.fillStyle = v.ink;
-      ctx.font = `500 ${Math.round(c.height * 0.25)}px -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif`;
-      ctx.fillText(
-        TAB_LABELS[type],
-        c.width / 2,
-        c.height * 0.81,
-        c.width * 0.9,
+      const scale = Math.min(c.width / source.width, c.height / source.height);
+      ctx.drawImage(
+        source,
+        (c.width - source.width * scale) / 2,
+        (c.height - source.height * scale) / 2,
+        source.width * scale,
+        source.height * scale,
       );
+      source.close();
     });
   }
-
   function androidDot(bytes, color, checked) {
     return androidCanvas(bytes, (ctx, c) => {
       ctx.beginPath();
@@ -131,7 +138,13 @@
     const scale = 3,
       spec = THEME_DESIGN.spec.bubble,
       role = path.includes("_me_") ? "send" : "receive",
-      body = androidBubbleCanvas(scale, v[role], v.accent, v.bubbleStyle),
+      settings = THEME_DESIGN.bubble(v, role, path.includes("_02_")),
+      body = androidBubbleCanvas(
+        scale,
+        settings.fill,
+        settings.border,
+        settings.style,
+      ),
       c = document.createElement("canvas");
     c.width = body.width + 2;
     c.height = body.height + 2;
@@ -293,11 +306,27 @@
     return androidPngBytes(await canvasBlob(c));
   }
   async function androidResource(path, data, v) {
+    const colors = THEME_DESIGN.colors(v);
+    if (
+      path.endsWith("theme_background_image.png") ||
+      path.endsWith("theme_passcode_background_image.png")
+    ) {
+      const key = path.endsWith("theme_passcode_background_image.png")
+          ? "lock"
+          : "friends",
+        photo = v.images[key];
+      return photo
+        ? androidPngBytes(await commonBackground(photo.data, photo.crop))
+        : androidSolid(data, key === "lock" ? colors.lockBg : colors.friendBg);
+    }
+
     if (/theme_chatroom_bubble_(me|you)_0[12]_image\.9\.png$/.test(path))
       return androidCommonBubble(path, v);
     if (path.endsWith("theme_chatroom_background_image.png"))
       return v.images?.chat?.data
-        ? androidPngBytes(await commonBackground(v.images.chat.data))
+        ? androidPngBytes(
+            await commonBackground(v.images.chat.data, v.images.chat.crop),
+          )
         : androidSolid(data, v.bg);
     if (
       path.endsWith("theme_background_image.png") ||
@@ -319,16 +348,29 @@
       return androidGlyph(data, "+", v.accent);
     if (path.endsWith("theme_profile_01_image.png"))
       return androidProfile(data, v);
-    if (/theme_passcode_0[1-4](_checked)?_image\.png$/.test(path))
-      return androidDot(data, v.accent, path.includes("_checked"));
+    const dot = path.match(/theme_passcode_0([1-4])(_checked)?_image\.png$/);
+    if (dot) {
+      const index = Number(dot[1]) - 1,
+        filled = Boolean(dot[2]),
+        custom = v.images["code" + index + (filled ? "Filled" : "")];
+      return custom
+        ? androidImageAsset(data, custom)
+        : androidDot(
+            data,
+            v.lock[filled ? "filled" : "empty"][index] || v.accent,
+            filled,
+          );
+    }
     if (path.endsWith("theme_maintab_cell_image.9.png"))
-      return androidNinePatchFill(data, v.main);
+      return androidNinePatchFill(data, colors.tabBg);
     return data;
   }
   async function makeAndroidProjectZip(v) {
     v = THEME_DESIGN.snapshot(v);
     const files = await unzipAndroidTemplate(),
-      pkg = androidPackageId(v.name),
+      pkg = v.projectId
+        ? "com.talktheme.studio.t" + v.projectId.replace(/-/g, "").slice(0, 30)
+        : androidPackageId(v.name),
       enc = new TextEncoder(),
       dec = new TextDecoder();
     let gradle = dec
@@ -376,13 +418,11 @@
       "talktheme-bubbles.json",
       enc.encode(
         JSON.stringify({
-          version: 2,
+          version: 3,
           specVersion: THEME_DESIGN.spec.version,
           buildVersion: v.buildVersion,
           style: v.bubbleStyle,
-          colors: Object.fromEntries(
-            THEME_DESIGN.spec.colors.map(({ key }) => [key, v[key]]),
-          ),
+          colors: THEME_DESIGN.colors(v),
         }),
       ),
     );
@@ -408,6 +448,12 @@
       "bubble.square",
       "bubble.rounded",
       "chat.image",
+      "colors.detail",
+      "tabs.colors",
+      "bubbles.states",
+      "friends.image",
+      "lock.editor",
+      "images.crop",
     ],
     build: makeAndroidProjectZip,
   };

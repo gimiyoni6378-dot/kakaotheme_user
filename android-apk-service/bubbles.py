@@ -13,7 +13,7 @@ SPEC = json.loads(Path(__file__).with_name('theme-spec.json').read_text(encoding
 
 
 def parse_design(data):
-    if len(data) > 1024:
+    if len(data) > 4096:
         raise ValueError('말풍선 설정이 너무 큽니다.')
     def unique(pairs):
         result = {}
@@ -23,11 +23,11 @@ def parse_design(data):
             result[key] = value
         return result
     value = json.loads(data, object_pairs_hook=unique)
-    if not isinstance(value, dict) or type(value.get('version')) is not int or value['version'] != 2:
+    if not isinstance(value, dict) or type(value.get('version')) is not int or value['version'] != 3:
         raise ValueError('지원하지 않는 테마 설정입니다. 페이지를 새로고침해주세요.')
     if set(value) != {'version', 'specVersion', 'buildVersion', 'style', 'colors'}:
         raise ValueError('잘못된 공통 테마 설정입니다.')
-    keys = {item['key'] for item in SPEC['colors']}
+    keys = {item['key'] for item in SPEC['colors'] + SPEC['detailColors']}
     colors = value['colors']
     if (type(value['specVersion']) is not int or value['specVersion'] != SPEC['version']
             or not isinstance(value['style'], str) or value['style'] not in SPEC['bubble']['styles']

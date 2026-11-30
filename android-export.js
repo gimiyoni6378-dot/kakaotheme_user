@@ -76,6 +76,10 @@ async function exportAndroidApk() {
   try {
     androidButton("안드로이드 저장", "테마 이미지 생성 중");
     const project = await ANDROID_THEME_EXPORTER.build(theme);
+    if (project.zip.size > 24 * 1024 * 1024)
+      throw Error(
+        "APK용 이미지가 너무 큽니다. 배경 이미지를 줄인 뒤 다시 저장해주세요.",
+      );
     androidButton("안드로이드 저장", "빌드 서버 연결 중");
     const session = await androidRequest(service + "/api/session", {
       method: "POST",
