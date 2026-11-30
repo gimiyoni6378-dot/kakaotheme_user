@@ -135,6 +135,8 @@
   margin-top: auto;
 }
 .inputbar > div {
+  display: flex;
+  justify-content: space-between;
   flex: 1;
   border-radius: 12px;
   background: #ffffffa0;

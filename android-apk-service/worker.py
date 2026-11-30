@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Single-use APK builder, run inside an ephemeral Vercel Sandbox."""
 import hmac
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import secrets
@@ -36,30 +37,39 @@ def install_toolchain(job):
     if not shutil.which('curl') or not shutil.which('unzip'):
         run(['sudo', 'apt-get', 'update', '-qq'])
         run(['sudo', 'apt-get', 'install', '-y', '-qq', 'curl', 'unzip', 'ca-certificates'])
-    if not (java_home / 'bin/java').exists():
-        archive = home / 'jdk21.tar.gz'
-        run(['curl', '-fL', '--retry', '3', 'https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse', '-o', str(archive)])
-        java_home.mkdir(parents=True, exist_ok=True)
-        run(['tar', '-xzf', str(archive), '-C', str(java_home), '--strip-components=1'])
-        archive.unlink()
+    def java():
+        if not (java_home / 'bin/java').exists():
+            archive = home / 'jdk21.tar.gz'
+            run(['curl', '-fL', '--retry', '3', 'https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse', '-o', str(archive)])
+            java_home.mkdir(parents=True, exist_ok=True)
+            run(['tar', '-xzf', str(archive), '-C', str(java_home), '--strip-components=1'])
+            archive.unlink()
     sdkmanager = sdk_root / 'cmdline-tools/latest/bin/sdkmanager'
-    if not sdkmanager.exists():
-        archive = home / 'android-commandline.zip'
-        run(['curl', '-fL', '--retry', '3', 'https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip', '-o', str(archive)])
-        staging = home / 'staging'
-        shutil.rmtree(staging, ignore_errors=True)
-        run(['unzip', '-q', str(archive), '-d', str(staging)])
-        (sdk_root / 'cmdline-tools').mkdir(parents=True, exist_ok=True)
-        shutil.move(str(staging / 'cmdline-tools'), str(sdkmanager.parent.parent))
-        archive.unlink()
+    def sdk():
+        if not sdkmanager.exists():
+            archive = home / 'android-commandline.zip'
+            run(['curl', '-fL', '--retry', '3', 'https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip', '-o', str(archive)])
+            staging = home / 'staging'
+            shutil.rmtree(staging, ignore_errors=True)
+            run(['unzip', '-q', str(archive), '-d', str(staging)])
+            (sdk_root / 'cmdline-tools').mkdir(parents=True, exist_ok=True)
+            shutil.move(str(staging / 'cmdline-tools'), str(sdkmanager.parent.parent))
+            archive.unlink()
+    # Independent downloads overlap; SDK installation still waits for Java.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        tasks = [pool.submit(java), pool.submit(sdk)]
+        for task in tasks:
+            task.result()
     env = os.environ.copy()
     for key in ('SESSION_TOKEN', 'KEYSTORE_PASSWORD'):
         env.pop(key, None)
     env.update({'JAVA_HOME': str(java_home), 'ANDROID_HOME': str(sdk_root),
                 'ANDROID_SDK_ROOT': str(sdk_root),
                 'PATH': f"{java_home}/bin:{sdkmanager.parent}:" + os.environ.get('PATH', '')})
-    run([str(sdkmanager), f'--sdk_root={sdk_root}', '--licenses'], input='y\n' * 100, env=env)
-    run([str(sdkmanager), f'--sdk_root={sdk_root}', 'platforms;android-35', 'build-tools;35.0.0'], env=env)
+    if not ((sdk_root / 'platforms/android-35/android.jar').exists()
+            and (sdk_root / 'build-tools/35.0.0/apksigner').exists()):
+        run([str(sdkmanager), f'--sdk_root={sdk_root}', '--licenses'], input='y\n' * 100, env=env)
+        run([str(sdkmanager), f'--sdk_root={sdk_root}', 'platforms;android-35', 'build-tools;35.0.0'], env=env)
     return env
 
 
@@ -70,7 +80,7 @@ def build(job_id, archive_path, workdir):
         env = install_toolchain(job)
         job['stage'] = '카카오톡 테마 APK 빌드 중'
         (workdir / 'gradlew').chmod(0o755)
-        run(['./gradlew', '--no-daemon', '--max-workers=2', 'assembleRelease'], cwd=workdir, env=env, timeout=15 * 60)
+        run(['./gradlew', '--no-daemon', '--build-cache', '--max-workers=2', 'assembleRelease'], cwd=workdir, env=env, timeout=12 * 60)
         candidates = list((workdir / 'build/outputs/apk/release').glob('*-unsigned.apk'))
         if len(candidates) != 1:
             raise RuntimeError('APK 빌드 결과를 찾지 못했습니다.')
