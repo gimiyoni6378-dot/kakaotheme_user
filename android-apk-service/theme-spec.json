@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "defaults": {
     "name": "컬러 초안",
     "bg": "#F2EFF8",
@@ -37,12 +37,12 @@
     }
   ],
   "bubble": {
-    "width": 40,
+    "width": 46,
     "height": 35,
     "strokeWidth": 1,
     "stretch": {
       "x": 20,
-      "y": 17
+      "y": 19
     },
     "styles": {
       "square": {
@@ -54,12 +54,22 @@
         "label": "둥근 모서리",
         "description": "부드러운 둥근 모양",
         "radius": 12
+      },
+      "roundtail": {
+        "label": "동글동글",
+        "description": "둥근 몸체와 작은 꼬리",
+        "radius": 14
+      },
+      "seed": {
+        "label": "씨앗",
+        "description": "한쪽 위가 각진 씨앗 모양",
+        "radius": 14
       }
     },
     "padding": {
       "send": {
         "top": 14,
-        "right": 17,
+        "right": 23,
         "bottom": 10,
         "left": 11
       },
@@ -67,9 +77,10 @@
         "top": 14,
         "right": 11,
         "bottom": 10,
-        "left": 17
+        "left": 23
       }
-    }
+    },
+    "gutter": 6
   },
   "ios": {
     "styles": {
@@ -239,7 +250,9 @@
     "bubbles.states",
     "friends.image",
     "lock.editor",
-    "images.crop"
+    "images.crop",
+    "bubble.roundtail",
+    "bubble.seed"
   ],
   "detailColors": [
     {

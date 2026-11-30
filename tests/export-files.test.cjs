@@ -157,7 +157,7 @@ require("node:test")(
     assert.equal(w.current().bubbleStyle, "rounded");
     assert.equal(
       w.document.querySelectorAll("button[data-bubble-style]").length,
-      2,
+      4,
     );
     assert.equal(w.document.querySelector("#export").disabled, false);
     assert.equal(w.document.querySelector("#exportAndroid").disabled, false);
@@ -191,7 +191,7 @@ require("node:test")(
       }
     const photo = photoCanvas.toDataURL(),
       results = [];
-    for (const style of ["square", "rounded"])
+    for (const style of Object.keys(w.THEME_DESIGN.spec.bubble.styles))
       for (const withPhoto of [false, true]) {
         const key = style + "-" + (withPhoto ? "photo" : "plain"),
           theme = {
@@ -203,6 +203,8 @@ require("node:test")(
           };
         w.unitDesign = theme;
         vm.runInContext("s=structuredClone(unitDesign);render()", context);
+        w.document.querySelector(`[data-bubble-style="${style}"]`).click();
+        assert.equal(w.current().bubbleStyle, style);
         await w.PREVIEW_READY;
         const chat = w.document.querySelector("#chat-preview .chat-screen");
         for (const { key } of w.THEME_DESIGN.spec.colors)
@@ -213,12 +215,12 @@ require("node:test")(
         );
         assert.equal(
           chat.style.getPropertyValue("--bubble-pad-send"),
-          "13px 16px 9px 10px",
+          "13px 22px 9px 10px",
         );
         const savedAndroid = w.ANDROID_THEME_EXPORTER;
         delete w.ANDROID_THEME_EXPORTER;
         blockAndroidTemplate = true;
-        const ios = await w.IOS_THEME_EXPORTER.build(theme);
+        const ios = await w.IOS_THEME_EXPORTER.build(w.current());
         w.ANDROID_THEME_EXPORTER = savedAndroid;
         blockAndroidTemplate = false;
         const savedIos = w.IOS_THEME_EXPORTER,
@@ -227,7 +229,7 @@ require("node:test")(
         delete w.IOS_THEME_EXPORTER;
         delete w.THEME_FILES;
         delete w.SAMPLE_THEME_CSS;
-        const android = await w.ANDROID_THEME_EXPORTER.build(theme);
+        const android = await w.ANDROID_THEME_EXPORTER.build(w.current());
         Object.assign(w, {
           IOS_THEME_EXPORTER: savedIos,
           THEME_FILES: savedImages,
@@ -251,7 +253,8 @@ require("node:test")(
         for (const { key } of w.THEME_DESIGN.spec.colors)
           assert.equal(design.colors[key], theme[key]);
         assert.equal(
-          [...css.matchAll(/'chatroomBubble[^']+\.png'\s+20px\s+17px/g)].length,
+          [...css.matchAll(/'chatroomBubble[^']+\.png'\s+(?:20|26)px\s+19px/g)]
+            .length,
           8,
         );
         let delta = 0,
@@ -270,10 +273,18 @@ require("node:test")(
                   "_01_image.9.png",
               ),
             );
-          assert.equal(a.width, 120);
+          assert.equal(a.width, 138);
           assert.equal(a.height, 105);
-          assert.equal(b.width, 122);
+          assert.equal(b.width, 140);
           assert.equal(b.height, 107);
+          // The 6pt gutter is transparent on the profile/cell side in both formats.
+          const gutterX = role === "receive" ? 0 : a.width - 18;
+          assert(
+            a
+              .getContext("2d")
+              .getImageData(gutterX, 0, 18, a.height)
+              .data.every((value, index) => index % 4 !== 3 || value === 0),
+          );
           const block = css.match(
             new RegExp("MessageCellStyle-" + ir + "\\s*\\{([\\s\\S]*?)\\}"),
           )[1];
@@ -324,7 +335,12 @@ require("node:test")(
           assert.equal(right.at(-1), a.height - pad[2] * 3);
           const border = a
             .getContext("2d")
-            .getImageData(a.width / 2, 1, 1, 1).data;
+            .getImageData(
+              role === "send" ? 60 : 78,
+              style === "roundtail" ? 11 : 1,
+              1,
+              1,
+            ).data;
           assert.deepEqual(Array.from(border), [
             parseInt(v.accent.slice(1, 3), 16),
             parseInt(v.accent.slice(3, 5), 16),
@@ -335,14 +351,16 @@ require("node:test")(
           delta = Math.max(
             delta,
             maxDelta(
-              a.getContext("2d").getImageData(0, 0, 120, 105).data,
-              b.getContext("2d").getImageData(1, 1, 120, 105).data,
+              a.getContext("2d").getImageData(0, 0, a.width, a.height).data,
+              b.getContext("2d").getImageData(1, 1, a.width, a.height).data,
             ),
           );
           for (const [width, height] of [
+            [144, 600],
             [180, 126],
             [720, 180],
             [720, 450],
+            [1440, 1800],
           ]) {
             const ai = stretch(
                 a,
@@ -356,6 +374,36 @@ require("node:test")(
                 top[0] - 1,
                 left[0] - 1,
               ]);
+            // All four corner blocks (including the tail) must remain unchanged.
+            // Cover a narrow, tall message as well as long and multiline messages.
+            const [cx, cy] = point.map((n) => n * 3);
+            for (const [sx, sy, cw, ch, dx, dy] of [
+              [0, 0, cx, cy, 0, 0],
+              [cx + 1, 0, a.width - cx - 1, cy, width - (a.width - cx - 1), 0],
+              [
+                0,
+                cy + 1,
+                cx,
+                a.height - cy - 1,
+                0,
+                height - (a.height - cy - 1),
+              ],
+              [
+                cx + 1,
+                cy + 1,
+                a.width - cx - 1,
+                a.height - cy - 1,
+                width - (a.width - cx - 1),
+                height - (a.height - cy - 1),
+              ],
+            ])
+              assert.equal(
+                maxDelta(
+                  a.getContext("2d").getImageData(sx, sy, cw, ch).data,
+                  ai.getContext("2d").getImageData(dx, dy, cw, ch).data,
+                ),
+                0,
+              );
             scaledDelta = Math.max(
               scaledDelta,
               maxDelta(
@@ -444,10 +492,14 @@ require("node:test")(
       ),
       bubbles: {
         linked: false,
-        send: { fill: "#114477", border: "#CC4411", style: "square" },
-        sendGroup: { fill: "#225588", border: "#DD5522", style: "rounded" },
-        receive: { fill: "#336699", border: "#EE6633", style: "rounded" },
-        receiveGroup: { fill: "#4477AA", border: "#FF7744", style: "square" },
+        send: { fill: "#114477", border: "#CC4411", style: "roundtail" },
+        sendGroup: { fill: "#225588", border: "#DD5522", style: "seed" },
+        receive: { fill: "#336699", border: "#EE6633", style: "seed" },
+        receiveGroup: {
+          fill: "#4477AA",
+          border: "#FF7744",
+          style: "roundtail",
+        },
       },
       tabs: Object.fromEntries(
         ["Friends", "Chats", "Now", "Shopping", "More"].map((type) => [
@@ -626,6 +678,26 @@ require("node:test")(
       JSON.stringify(results, null, 2),
     );
     // Exercise the page download handlers without opening a browser or a build session.
+    w.unitDesign = advanced;
+    vm.runInContext(
+      "s=structuredClone(unitDesign);activeTab='all';render()",
+      context,
+    );
+    for (const style of ["roundtail", "seed"]) {
+      w.document.querySelector(`[data-bubble-style="${style}"]`).click();
+      const selected = w.current();
+      for (const role of ["send", "receive"])
+        for (const group of [false, true]) {
+          const chosen = w.THEME_DESIGN.bubble(selected, role, group);
+          assert.equal(chosen.style, style);
+          assert.equal(
+            chosen.fill,
+            w.THEME_DESIGN.bubble(advanced, role, group).fill,
+          );
+        }
+    }
+    w.unitDesign = v;
+    vm.runInContext("s=structuredClone(unitDesign);render()", context);
     const downloads = [];
     w.download = (blob, name) => downloads.push({ blob, name });
     w.IOS_THEME_EXPORTER.build = async (theme) => {
@@ -650,14 +722,14 @@ require("node:test")(
       if (url.pathname === "/api/session") {
         assert.equal(options.method, "POST");
         assert.equal(options.headers["Content-Type"], "application/json");
-        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 2 });
+        assert.deepEqual(JSON.parse(options.body), { designSpecVersion: 3 });
         return new Response(
           JSON.stringify({
             builderUrl: "https://build.unit.test",
             token: "test-capability",
             expiresAt: Date.now() + 60_000,
             bubbleRendererVersion: 2,
-            designSpecVersion: 2,
+            designSpecVersion: 3,
           }),
         );
       }

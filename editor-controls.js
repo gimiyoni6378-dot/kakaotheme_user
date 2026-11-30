@@ -26,12 +26,12 @@
       html +=
         '<fieldset><legend>공통 말풍선</legend><div id="bubble-templates">' +
         Object.entries(THEME_DESIGN.spec.bubble.styles)
-          .map(
-            ([key, style]) =>
-              `<button type="button" data-bubble-style="${key}" aria-pressed="${v.bubbleStyle === key}">${style.label}</button>`,
-          )
+          .map(([key, style]) => {
+            const g = THEME_DESIGN.bubbleGeometry(key, "send");
+            return `<button type="button" data-bubble-style="${key}" aria-pressed="${v.bubbleStyle === key}"><svg aria-hidden="true" viewBox="0 0 ${g.width} ${g.height}"><path d="${g.path}" fill="${v.send}" stroke="${v.accent}" stroke-width="1"/></svg><span>${style.label}</span></button>`;
+          })
           .join("") +
-        "</div></fieldset><fieldset><legend>추천 색상</legend>" +
+        '</div><p class="panel-note">선택한 모양은 내·상대 말풍선과 연속 메시지에 모두 적용됩니다. 아이폰·안드로이드 저장에도 반영됩니다.</p></fieldset><fieldset><legend>추천 색상</legend>' +
         [
           "라벤더",
           "소프트 모닝",
