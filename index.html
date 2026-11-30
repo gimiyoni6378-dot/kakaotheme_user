@@ -26,7 +26,7 @@
         document.head.append(analyticsScript);
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=20261130-color8" />
+    <link rel="stylesheet" href="style.css?v=20261130-native9" />
     <link rel="stylesheet" href="preview.css?v=20261130-fold7" />
   </head>
   <body>
@@ -192,53 +192,6 @@
           >
         </p>
       </dialog>
-      <dialog id="color-dialog" aria-labelledby="color-title">
-        <div class="dialog-head">
-          <h2 id="color-title">색상 설정</h2>
-          <button type="button" data-close-dialog aria-label="색상 설정 취소">
-            ×
-          </button>
-        </div>
-        <div id="color-swatch" aria-label="선택 색상"></div>
-        <label class="color-channel"
-          >빨강
-          <input
-            type="range"
-            min="0"
-            max="255"
-            data-color-channel="0" /><output></output
-        ></label>
-        <label class="color-channel"
-          >초록
-          <input
-            type="range"
-            min="0"
-            max="255"
-            data-color-channel="1" /><output></output
-        ></label>
-        <label class="color-channel"
-          >파랑
-          <input
-            type="range"
-            min="0"
-            max="255"
-            data-color-channel="2" /><output></output
-        ></label>
-        <label class="color-hex-label"
-          >색상 코드<input
-            id="color-hex"
-            type="text"
-            maxlength="7"
-            placeholder="#FFFFFF"
-            spellcheck="false"
-            autocomplete="off"
-            aria-describedby="color-error"
-        /></label>
-        <p id="color-error" role="status"></p>
-        <div class="color-actions">
-          <button type="button" id="color-done">완료</button>
-        </div>
-      </dialog>
       <dialog id="projects-dialog">
         <div class="dialog-head">
           <h2>이어서 편집 <small id="project-count"></small></h2>
@@ -341,6 +294,6 @@
     <script src="editor-preview.js?v=20261130-fold7"></script>
     <script src="editor-controls.js?v=20261130-fold7"></script>
     <script src="editor-emoji.js?v=20261130-fold7"></script>
-    <script src="app.js?v=20261130-color8"></script>
+    <script src="app.js?v=20261130-native9"></script>
   </body>
 </html>
