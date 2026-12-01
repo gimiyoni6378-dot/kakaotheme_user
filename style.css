@@ -1319,25 +1319,25 @@ dialog p {
     flex-direction: column;
   }
   .topbar {
-    height: 56px;
+    height: 48px;
     flex-shrink: 0;
   }
   .intro {
-    padding: 10px 0;
+    padding: 5px 0;
     flex-shrink: 0;
   }
   .intro h1 {
-    font-size: 24px;
+    font-size: 21px;
   }
   .project-bar {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     flex-shrink: 0;
   }
   .project-bar > label {
-    padding: 6px 14px;
+    padding: 3px 14px;
   }
   .project-actions button {
-    height: 40px;
+    height: 36px;
   }
   .workspace {
     flex: 1;
@@ -1347,7 +1347,7 @@ dialog p {
   }
   .preview-area {
     position: static;
-    padding: 16px;
+    padding: 12px 16px;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -1361,15 +1361,26 @@ dialog p {
     font-size: 19px;
     margin-top: 4px;
   }
+  .preview-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .preview-heading h2 {
+    margin: 0;
+  }
   .phone-pair {
     width: 100%;
+    max-width: none;
+    container-type: size;
     flex: 1;
     min-height: 0;
     align-items: center;
     gap: 12px;
   }
   .phone-card {
-    width: min(100%, calc((100dvh - 350px) / 2.3));
+    width: min(100%, calc((100cqh - 65px) / 2));
+    max-width: none;
   }
   .phone-card h3 {
     height: 22px;
