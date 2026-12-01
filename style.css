@@ -1379,7 +1379,9 @@ dialog p {
     gap: 12px;
   }
   .phone-card {
-    width: min(100%, calc((100cqh - 65px) / 2));
+    width: min(100%, calc((100cqh - 32px) / 2.18));
+    container-type: inline-size;
+    --preview-unit: 0.555556cqw;
     max-width: none;
   }
   .phone-card h3 {

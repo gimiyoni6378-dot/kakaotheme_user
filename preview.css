@@ -1,39 +1,40 @@
 /* Theme preview internals. Editor chrome lives in style.css. */
 .phone {
-  border: 5px solid #fff;
-  border-radius: 29px;
+  border: calc(5 * var(--preview-unit, 1px)) solid #fff;
+  border-radius: calc(29 * var(--preview-unit, 1px));
   background: #fff;
   box-shadow:
-    0 15px 35px #10182008,
-    0 0 0 1px #e0e4e8;
+    0 calc(15 * var(--preview-unit, 1px)) calc(35 * var(--preview-unit, 1px))
+      #10182008,
+    0 0 0 calc(1 * var(--preview-unit, 1px)) #e0e4e8;
   position: relative;
   overflow: hidden;
 }
 .status {
-  height: 29px;
+  height: calc(29 * var(--preview-unit, 1px));
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 13px;
-  font-size: 8px;
+  padding: 0 calc(13 * var(--preview-unit, 1px));
+  font-size: calc(8 * var(--preview-unit, 1px));
   color: #4c5663;
   font-weight: 600;
   background: #fff;
 }
 .screen {
   aspect-ratio: 1/2;
-  margin-bottom: 12px;
-  font-size: 10px;
+  margin-bottom: calc(12 * var(--preview-unit, 1px));
+  font-size: calc(10 * var(--preview-unit, 1px));
   overflow: hidden;
 }
 .home-indicator {
   position: absolute;
-  bottom: 5px;
+  bottom: calc(5 * var(--preview-unit, 1px));
   left: 36%;
   width: 28%;
-  height: 3px;
+  height: calc(3 * var(--preview-unit, 1px));
   background: #272b31;
-  border-radius: 4px;
+  border-radius: calc(4 * var(--preview-unit, 1px));
 }
 .chat-screen,
 .friends-screen,
@@ -50,58 +51,61 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 15px 9px;
+  padding: calc(15 * var(--preview-unit, 1px))
+    calc(9 * var(--preview-unit, 1px));
   background: var(--main);
-  font-size: 10px;
-  gap: 5px;
+  font-size: calc(10 * var(--preview-unit, 1px));
+  gap: calc(5 * var(--preview-unit, 1px));
   flex-shrink: 0;
 }
 .friends-nav {
   background: transparent;
-  font-size: 14px;
+  font-size: calc(14 * var(--preview-unit, 1px));
 }
 .chat-nav b {
-  font-size: 9px;
+  font-size: calc(9 * var(--preview-unit, 1px));
 }
 .day-pill {
   text-align: center;
-  border-radius: 15px;
+  border-radius: calc(15 * var(--preview-unit, 1px));
   background: #ffffff60;
-  font-size: 7px;
-  margin: 13px auto 8px;
-  padding: 4px 10px;
+  font-size: calc(7 * var(--preview-unit, 1px));
+  margin: calc(13 * var(--preview-unit, 1px)) auto
+    calc(8 * var(--preview-unit, 1px));
+  padding: calc(4 * var(--preview-unit, 1px))
+    calc(10 * var(--preview-unit, 1px));
 }
 .messages {
   position: relative;
-  padding: 0 9px;
+  padding: 0 calc(9 * var(--preview-unit, 1px));
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: calc(5 * var(--preview-unit, 1px));
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
 .messages > small {
-  font-size: 8px;
-  margin-left: 27px;
+  font-size: calc(8 * var(--preview-unit, 1px));
+  margin-left: calc(27 * var(--preview-unit, 1px));
 }
 .chat-avatar {
   position: absolute;
-  left: 9px;
+  left: calc(9 * var(--preview-unit, 1px));
   top: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 9px;
+  width: calc(24 * var(--preview-unit, 1px));
+  height: calc(24 * var(--preview-unit, 1px));
+  border-radius: calc(9 * var(--preview-unit, 1px));
 }
 .bubble {
   position: relative;
   isolation: isolate;
-  min-width: 46px;
-  min-height: 35px;
+  min-width: calc(46 * var(--preview-unit, 1px));
+  min-height: calc(35 * var(--preview-unit, 1px));
   line-height: 1.5;
-  max-width: calc(100% - 27px);
+  max-width: calc(100% - calc(27 * var(--preview-unit, 1px)));
   width: fit-content;
-  font-size: 8px;
+  font-size: calc(8 * var(--preview-unit, 1px));
 }
 .bubble::before {
   content: "";
@@ -116,70 +120,72 @@
   border-image-repeat: stretch;
 }
 .bubble.incoming {
-  margin-left: 27px;
+  margin-left: calc(27 * var(--preview-unit, 1px));
 }
 .bubble.outgoing {
   align-self: flex-end;
 }
 .messages time {
-  font-size: 6px;
+  font-size: calc(6 * var(--preview-unit, 1px));
   color: #737c86;
   align-self: flex-end;
 }
 .inputbar {
   display: flex;
   align-items: center;
-  gap: 5px;
-  min-height: 33px;
-  padding: 4px 6px;
+  gap: calc(5 * var(--preview-unit, 1px));
+  min-height: calc(33 * var(--preview-unit, 1px));
+  padding: calc(4 * var(--preview-unit, 1px)) calc(6 * var(--preview-unit, 1px));
   margin-top: auto;
 }
 .inputbar > div {
   display: flex;
   justify-content: space-between;
   flex: 1;
-  border-radius: 12px;
+  border-radius: calc(12 * var(--preview-unit, 1px));
   background: #ffffffa0;
-  padding: 6px;
-  font-size: 7px;
+  padding: calc(6 * var(--preview-unit, 1px));
+  font-size: calc(7 * var(--preview-unit, 1px));
 }
 .inputbar .preview-send {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 23px;
-  height: 23px;
-  padding: 3px;
+  width: calc(23 * var(--preview-unit, 1px));
+  height: calc(23 * var(--preview-unit, 1px));
+  padding: calc(3 * var(--preview-unit, 1px));
   border: 0;
   border-radius: 50%;
 }
 .preview-send svg {
-  width: 17px;
-  height: 17px;
+  width: calc(17 * var(--preview-unit, 1px));
+  height: calc(17 * var(--preview-unit, 1px));
 }
 .friend-search {
-  font-size: 8px;
+  font-size: calc(8 * var(--preview-unit, 1px));
   background: #ffffff55;
   color: #747c86;
-  padding: 7px;
-  margin: 3px 9px 12px;
-  border-radius: 7px;
+  padding: calc(7 * var(--preview-unit, 1px));
+  margin: calc(3 * var(--preview-unit, 1px)) calc(9 * var(--preview-unit, 1px))
+    calc(12 * var(--preview-unit, 1px));
+  border-radius: calc(7 * var(--preview-unit, 1px));
 }
 .friend-caption {
-  font-size: 7px;
-  margin: 0 9px 7px;
+  font-size: calc(7 * var(--preview-unit, 1px));
+  margin: 0 calc(9 * var(--preview-unit, 1px))
+    calc(7 * var(--preview-unit, 1px));
   opacity: 0.6;
 }
 .friend-item {
   display: flex;
-  gap: 8px;
+  gap: calc(8 * var(--preview-unit, 1px));
   align-items: center;
-  margin: 9px;
+  margin: calc(9 * var(--preview-unit, 1px));
 }
 .friend-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 11px;
+  width: calc(30 * var(--preview-unit, 1px));
+  height: calc(30 * var(--preview-unit, 1px));
+  border-radius: calc(11 * var(--preview-unit, 1px));
   background: var(--accent);
   opacity: 0.55;
   flex-shrink: 0;
@@ -206,19 +212,19 @@
   background: white;
 }
 .friend-item b {
-  font-size: 9px;
+  font-size: calc(9 * var(--preview-unit, 1px));
 }
 .friend-item small {
   display: block;
-  font-size: 7px;
-  margin-top: 4px;
+  font-size: calc(7 * var(--preview-unit, 1px));
+  margin-top: calc(4 * var(--preview-unit, 1px));
 }
 .fake-tab {
   margin-top: auto;
   display: flex;
   justify-content: space-around;
   align-items: center;
-  height: 43px;
+  height: calc(43 * var(--preview-unit, 1px));
   flex-shrink: 0;
 }
 .fake-tab button,
@@ -227,8 +233,8 @@
   border: 0;
   border-radius: 0;
   display: inline-block;
-  width: 27px;
-  height: 27px;
+  width: calc(27 * var(--preview-unit, 1px));
+  height: calc(27 * var(--preview-unit, 1px));
   mask-size: contain;
   -webkit-mask-size: contain;
   mask-repeat: no-repeat;
@@ -242,8 +248,8 @@
 .fake-tab button span,
 .fake-tab button img {
   display: block;
-  width: 27px;
-  height: 27px;
+  width: calc(27 * var(--preview-unit, 1px));
+  height: calc(27 * var(--preview-unit, 1px));
   object-fit: contain;
   mask-size: contain;
   -webkit-mask-size: contain;
@@ -255,50 +261,53 @@
 .lock-top {
   flex: 1;
   text-align: center;
-  padding: 42px 9px 18px;
+  padding: calc(42 * var(--preview-unit, 1px))
+    calc(9 * var(--preview-unit, 1px)) calc(18 * var(--preview-unit, 1px));
   background-position: center;
   background-size: cover;
 }
 .lock-top > b {
-  font-size: 15px;
+  font-size: calc(15 * var(--preview-unit, 1px));
 }
 .lock-top p {
-  font-size: 7px;
-  margin: 10px 0 23px;
+  font-size: calc(7 * var(--preview-unit, 1px));
+  margin: calc(10 * var(--preview-unit, 1px)) 0
+    calc(23 * var(--preview-unit, 1px));
 }
 .passcode-dots {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  height: 22px;
+  gap: calc(12 * var(--preview-unit, 1px));
+  height: calc(22 * var(--preview-unit, 1px));
 }
 .passcode-dots i {
-  width: 12px;
-  height: 12px;
-  border: 2px solid;
+  width: calc(12 * var(--preview-unit, 1px));
+  height: calc(12 * var(--preview-unit, 1px));
+  border: calc(2 * var(--preview-unit, 1px)) solid;
   border-radius: 50%;
 }
 .passcode-dots img {
-  width: 20px;
-  height: 20px;
+  width: calc(20 * var(--preview-unit, 1px));
+  height: calc(20 * var(--preview-unit, 1px));
   object-fit: contain;
 }
 .keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 13px 8px 17px;
-  gap: 8px;
+  padding: calc(13 * var(--preview-unit, 1px))
+    calc(8 * var(--preview-unit, 1px)) calc(17 * var(--preview-unit, 1px));
+  gap: calc(8 * var(--preview-unit, 1px));
 }
 .keypad button {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  font-size: 21px;
-  padding: 5px;
+  font-size: calc(21 * var(--preview-unit, 1px));
+  padding: calc(5 * var(--preview-unit, 1px));
   min-width: 0;
 }
 .keypad button:nth-child(10),
 .keypad button:last-child {
-  font-size: 9px;
+  font-size: calc(9 * var(--preview-unit, 1px));
 }
