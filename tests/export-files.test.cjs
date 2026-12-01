@@ -163,6 +163,11 @@ require("node:test")(
     assert.equal(w.current().bubbleStyle, "rounded");
     assert.equal(
       w.document.querySelectorAll("button[data-bubble-style]").length,
+      0,
+    );
+    vm.runInContext('activeTab="chat";render()', context);
+    assert.equal(
+      w.document.querySelectorAll("button[data-bubble-style]").length,
       6,
     );
     assert.equal(w.document.querySelector("#export").disabled, false);
@@ -208,7 +213,10 @@ require("node:test")(
             },
           };
         w.unitDesign = theme;
-        vm.runInContext("s=structuredClone(unitDesign);render()", context);
+        vm.runInContext(
+          "s=THEME_DESIGN.normalize(unitDesign);render()",
+          context,
+        );
         w.document.querySelector(`[data-bubble-style="${style}"]`).click();
         assert.equal(w.current().bubbleStyle, style);
         await w.PREVIEW_READY;
@@ -734,7 +742,7 @@ require("node:test")(
     // Exercise the page download handlers without opening a browser or a build session.
     w.unitDesign = advanced;
     vm.runInContext(
-      "s=structuredClone(unitDesign);activeTab='all';render()",
+      "s=THEME_DESIGN.normalize(unitDesign);activeTab='all';render()",
       context,
     );
     // iOS emits change while its native picker is open: preserve the input node.
@@ -752,6 +760,7 @@ require("node:test")(
       );
     }
     assert.equal(w.document.querySelector("#color-dialog"), null);
+    vm.runInContext('activeTab="chat";render()', context);
     for (const style of ["folded", "diagonal"]) {
       w.document.querySelector(`[data-bubble-style="${style}"]`).click();
       const selected = w.current();
@@ -766,11 +775,11 @@ require("node:test")(
         }
     }
     w.unitDesign = v;
-    vm.runInContext("s=structuredClone(unitDesign);render()", context);
+    vm.runInContext("s=THEME_DESIGN.normalize(unitDesign);render()", context);
     // Select through the actual category picker and commit independently to all five tabs.
     w.unitDesign = { ...advanced, projectId: "12345678-emoji-project" };
     vm.runInContext(
-      "s=structuredClone(unitDesign);activeTab='friends';render()",
+      "s=THEME_DESIGN.normalize(unitDesign);activeTab='friends';render()",
       context,
     );
     const emojiNames = {
@@ -889,7 +898,7 @@ require("node:test")(
     assert(w.document.querySelector('[data-edit="tabs.Friends.normal"]'));
     assert.equal(w.current().tabs.Chats.emoji, emojiTheme.tabs.Chats.emoji);
     w.unitDesign = v;
-    vm.runInContext("s=structuredClone(unitDesign);render()", context);
+    vm.runInContext("s=THEME_DESIGN.normalize(unitDesign);render()", context);
     const downloads = [];
     w.download = (blob, name) => downloads.push({ blob, name });
     w.IOS_THEME_EXPORTER.build = async (theme) => {

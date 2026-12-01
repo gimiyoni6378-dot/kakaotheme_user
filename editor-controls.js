@@ -14,6 +14,18 @@
       p = image?.crop || { x: 50, y: 50, zoom: 1 };
     return `<fieldset class="photo-control"><legend>${title}</legend><label class="upload-button">이미지 선택<input type="file" data-image-input="${key}" accept="image/png,image/jpeg,image/webp"></label><button type="button" data-remove-image="${key}" ${image ? "" : "disabled"}>제거</button><small>${image ? "이미지 적용 중" : "선택한 이미지 없음"}</small>${image && crop ? ["x", "y", "zoom"].map((axis) => `<label class="slider-label">${{ x: "가로 위치", y: "세로 위치", zoom: "확대" }[axis]}<input aria-label="${title} ${{ x: "가로 위치", y: "세로 위치", zoom: "확대" }[axis]}" type="range" min="${axis === "zoom" ? 1 : 0}" max="${axis === "zoom" ? 3 : 100}" step="${axis === "zoom" ? 0.05 : 1}" value="${p[axis]}" data-edit="images.${key}.crop.${axis}"></label>`).join("") : ""}</fieldset>`;
   }
+  function commonBubbles(v) {
+    return (
+      '<fieldset><legend>공통 말풍선</legend><div id="bubble-templates">' +
+      Object.entries(THEME_DESIGN.spec.bubble.styles)
+        .map(([key, style]) => {
+          const g = THEME_DESIGN.bubbleGeometry(key, "send");
+          return `<button type="button" data-bubble-style="${key}" aria-pressed="${v.bubbleStyle === key}"><svg aria-hidden="true" viewBox="0 0 ${g.width} ${g.height}"><path d="${g.path}" fill="${v.send}" stroke="${v.accent}" stroke-width="1"/>${g.detailPath ? `<path d="${g.detailPath}" fill="none" stroke="${v.accent}" stroke-width="1"/>` : ""}</svg><span>${style.label}</span></button>`;
+        })
+        .join("") +
+      '</div><p class="panel-note">선택한 모양은 내·상대 말풍선과 연속 메시지에 모두 적용됩니다. 아이폰·안드로이드 저장에도 반영됩니다.</p></fieldset>'
+    );
+  }
   function render(v, tab) {
     const c = THEME_DESIGN.colors(v);
     let html = "";
@@ -24,14 +36,7 @@
         .map(({ key, label }) => color(label, key, v[key], { reset: false }))
         .join("");
       html +=
-        '<fieldset><legend>공통 말풍선</legend><div id="bubble-templates">' +
-        Object.entries(THEME_DESIGN.spec.bubble.styles)
-          .map(([key, style]) => {
-            const g = THEME_DESIGN.bubbleGeometry(key, "send");
-            return `<button type="button" data-bubble-style="${key}" aria-pressed="${v.bubbleStyle === key}"><svg aria-hidden="true" viewBox="0 0 ${g.width} ${g.height}"><path d="${g.path}" fill="${v.send}" stroke="${v.accent}" stroke-width="1"/>${g.detailPath ? `<path d="${g.detailPath}" fill="none" stroke="${v.accent}" stroke-width="1"/>` : ""}</svg><span>${style.label}</span></button>`;
-          })
-          .join("") +
-        '</div><p class="panel-note">선택한 모양은 내·상대 말풍선과 연속 메시지에 모두 적용됩니다. 아이폰·안드로이드 저장에도 반영됩니다.</p></fieldset><fieldset><legend>추천 색상</legend>' +
+        "<fieldset><legend>추천 색상</legend>" +
         [
           "라벤더",
           "소프트 모닝",
@@ -86,6 +91,7 @@
           '<p class="panel-note">보내기 화살표는 배경과 구분되도록 대비가 부족한 색상을 자동 보정합니다.</p>';
         html +=
           photo(v, "chat", "채팅방 배경") +
+          commonBubbles(v) +
           `<fieldset><legend>말풍선 상태</legend><label class="check-label"><input type="checkbox" data-edit="bubbles.linked" ${v.bubbles.linked ? "checked" : ""}>모든 말풍선을 공통 설정과 연결</label>`;
         if (!v.bubbles.linked)
           for (const [key, title] of [
