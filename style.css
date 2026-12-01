@@ -1297,6 +1297,110 @@ dialog p {
     font-size: 11px;
   }
 }
+.project-item {
+  position: relative;
+  min-width: 0;
+}
+.project-item .project-card {
+  width: 100%;
+}
+.project-delete {
+  display: block;
+  margin: 6px 0 0 auto;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #d14343;
+  background: #fff0f0;
+}
+@media (min-width: 951px) {
+  main {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    height: 56px;
+    flex-shrink: 0;
+  }
+  .intro {
+    padding: 10px 0;
+    flex-shrink: 0;
+  }
+  .intro h1 {
+    font-size: 24px;
+  }
+  .project-bar {
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .project-bar > label {
+    padding: 6px 14px;
+  }
+  .project-actions button {
+    height: 40px;
+  }
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .preview-area {
+    position: static;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
+  }
+  .preview-heading {
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .preview-heading h2 {
+    font-size: 19px;
+    margin-top: 4px;
+  }
+  .phone-pair {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    align-items: center;
+    gap: 12px;
+  }
+  .phone-card {
+    width: min(100%, calc((100dvh - 350px) / 2.3));
+  }
+  .phone-card h3 {
+    height: 22px;
+    margin-bottom: 6px;
+  }
+  .preview-foot {
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+  .editor {
+    position: static;
+    max-height: none;
+    min-height: 0;
+  }
+  .panel-head {
+    padding: 16px 18px 12px;
+    flex-shrink: 0;
+  }
+  .editor-tabs {
+    padding: 0 18px 12px;
+    flex-shrink: 0;
+  }
+  #editor-fields {
+    padding: 0 18px 16px;
+    flex: 1;
+  }
+  footer {
+    padding: 8px 3px;
+    flex-shrink: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   button {
     transition: none;

@@ -11,6 +11,7 @@ async function storage() {
     localStorage = {
       getItem: (key) => values.get(key) ?? null,
       setItem: (key, value) => values.set(key, value),
+      removeItem: (key) => values.delete(key),
     };
   const context = vm.createContext({
     window,
@@ -31,7 +32,7 @@ async function storage() {
   };
 }
 test("local projects preserve independent settings, images and crop", async () => {
-  const { store, model } = await storage();
+  const { store, model, localStorage } = await storage();
   const first = model.normalize({
     projectId: "12345678-first",
     name: "첫 작업",
@@ -58,6 +59,11 @@ test("local projects preserve independent settings, images and crop", async () =
   assert.equal(restored.tabs.Friends.normal, "#234567");
   assert.equal(restored.images.chat.crop.zoom, 2);
   assert.equal(restored.projectId, first.projectId);
+  await store.remove(second.projectId);
+  assert.equal(await store.load(second.projectId), undefined);
+  assert.equal((await store.list()).length, 1);
+  assert.equal(localStorage.getItem("talktheme-last-project"), null);
+  assert.equal((await store.load(first.projectId)).name, "첫 작업");
 });
 test("storage failure is reported instead of claiming autosave succeeded", async () => {
   const { store, model, localStorage } = await storage();

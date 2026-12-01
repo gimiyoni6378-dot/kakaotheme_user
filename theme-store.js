@@ -69,5 +69,16 @@
       s ? s.get(id) : fallback().find((x) => x.id === id),
     );
   }
-  window.THEME_STORE = { ready, list, save, load };
+  async function remove(id) {
+    await operation("readwrite", (s) => {
+      if (s) return s.delete(id);
+      localStorage.setItem(
+        "talktheme-projects",
+        JSON.stringify(fallback().filter((row) => row.id !== id)),
+      );
+    });
+    if (localStorage.getItem("talktheme-last-project") === id)
+      localStorage.removeItem("talktheme-last-project");
+  }
+  window.THEME_STORE = { ready, list, save, load, remove };
 })();

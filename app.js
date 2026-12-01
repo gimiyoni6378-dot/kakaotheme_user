@@ -112,9 +112,9 @@ function render() {
   }[activeTab];
   preview();
 }
-async function openProjects() {
+async function openProjects({ save = true } = {}) {
   try {
-    await saveNow();
+    if (save) await saveNow();
     const rows = await THEME_STORE.list(),
       list = $("#project-list");
     list.replaceChildren();
@@ -178,11 +178,20 @@ async function openProjects() {
           : modified.toLocaleDateString("ko-KR");
       if (row.id === s.projectId) date.textContent += " · 편집 중";
       button.append(cover, title, date);
-      list.append(button);
+      const card = document.createElement("div"),
+        remove = document.createElement("button");
+      card.className = "project-item";
+      remove.type = "button";
+      remove.className = "project-delete";
+      remove.dataset.deleteProject = row.id;
+      remove.setAttribute("aria-label", row.name + " 삭제");
+      remove.textContent = "삭제";
+      card.append(button, remove);
+      list.append(card);
     }
     if (!rows.length) list.textContent = "저장한 작업이 없습니다.";
     $("#project-count").textContent = rows.length + "개";
-    $("#projects-dialog").showModal();
+    if (!$("#projects-dialog").open) $("#projects-dialog").showModal();
   } catch (error) {
     toast(error.message);
   }
@@ -221,6 +230,38 @@ async function normalizeUserImage(file, key) {
 document.addEventListener("click", async (event) => {
   const button = event.target.closest("button");
   if (!button || !s) return;
+  if (button.dataset.deleteProject) {
+    try {
+      const id = button.dataset.deleteProject,
+        row = await THEME_STORE.load(id);
+      if (
+        !row ||
+        !confirm(
+          `‘${row.name}’ 테마를 삭제할까요? 삭제하면 복구할 수 없습니다.`,
+        )
+      )
+        return;
+      // Finish pending autosaves before deletion so they cannot recreate the card.
+      await saveNow();
+      await THEME_STORE.remove(id);
+      if (s.projectId === id) {
+        const rows = await THEME_STORE.list();
+        s = THEME_DESIGN.normalize(
+          rows[0]?.design || { projectId: projectId(), name: "새 테마" },
+        );
+        undoStack.length = redoStack.length = 0;
+        render();
+        $("#save-status").textContent = rows.length
+          ? "이 브라우저에 임시저장됨"
+          : "새 테마 · 편집하면 임시저장됩니다.";
+      }
+      await openProjects({ save: false });
+      toast("테마를 삭제했습니다.");
+    } catch (error) {
+      toast(error.message);
+    }
+    return;
+  }
   if (button.hasAttribute("data-new-project")) {
     $("#projects-dialog").close();
     $("#new-project").click();
